@@ -1,0 +1,78 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Requirements Traceability Matrix</title>
+<style>
+@page { size: A4 landscape; margin: 17mm 18mm 18mm; }
+:root { --ink:#202b36; --muted:#5d6b7a; --accent:#344f77; --accent2:#607da7; --rule:#d6dde6; --tint:#f2f5f9; }
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; background:#fff; }
+body { font-family:'Noto Sans', Arial, sans-serif; font-size:10pt; line-height:1.45; color:var(--ink);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+header.doc { border-bottom:.35mm solid var(--accent2); padding-bottom:4.5mm; margin-bottom:2mm; }
+.kicker { font-size:8.3pt; letter-spacing:.13em; text-transform:uppercase; color:var(--accent2); font-weight:600; }
+h1 { font-size:23pt; line-height:1.1; margin:1.5mm 0 1.2mm; letter-spacing:-.4pt; }
+.subtitle { font-size:11pt; color:var(--muted); }
+.meta { display:flex; flex-wrap:wrap; gap:2mm 8mm; margin-top:4mm; font-size:8.8pt; color:var(--muted); }
+.meta b { color:var(--ink); font-weight:600; }
+.chain { margin-top:2.5mm; font-size:8.8pt; color:var(--muted); }
+.chain b { color:var(--accent); }
+h2 { font-size:13.5pt; color:var(--accent); margin:7.5mm 0 2.8mm; break-after:avoid; }
+h2 .n { color:var(--accent2); font-weight:500; margin-right:2.2mm; }
+h3 { font-size:10.8pt; margin:4.5mm 0 1.8mm; break-after:avoid; }
+p { margin:0 0 2.2mm; }
+ul, ol { margin:0 0 2.5mm; padding-left:5mm; }
+li { margin-bottom:.9mm; }
+table { width:100%; border-collapse:collapse; font-size:8.9pt; line-height:1.38; margin:1mm 0 3mm; }
+thead { display:table-header-group; }
+th { text-align:left; font-weight:600; color:var(--accent); background:var(--tint); padding:1.7mm 2mm;
+  border-bottom:.35mm solid var(--accent2); vertical-align:bottom; }
+td { padding:1.7mm 2mm; border-bottom:.25mm solid var(--rule); vertical-align:top; }
+tr { break-inside:avoid; }
+.id { font-weight:600; color:var(--accent); white-space:nowrap; }
+.nw { white-space:nowrap; }
+.muted { color:var(--muted); }
+.small { font-size:8.6pt; }
+.lead { font-size:12.5pt; line-height:1.42; font-weight:500; margin:1mm 0 2mm; }
+.callout { display:flex; gap:5mm; align-items:flex-start; border-left:.8mm solid var(--accent2);
+  padding:1.2mm 0 1.2mm 4mm; margin:3mm 0 3.5mm; break-inside:avoid; }
+.big { font-size:21pt; font-weight:700; color:var(--accent); line-height:1; white-space:nowrap; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:7mm; }
+.cols > div { min-width:0; }
+.story { border-top:.25mm solid var(--rule); padding-top:3.2mm; margin-top:3.6mm; break-inside:avoid; }
+.story-head { display:flex; align-items:baseline; gap:2.5mm; }
+.story-head .t { font-size:11pt; font-weight:600; }
+.story-head .tags { margin-left:auto; font-size:8.3pt; color:var(--muted); white-space:nowrap; }
+.connextra { margin:1.6mm 0 2mm; }
+.connextra .k { color:var(--accent); font-weight:600; }
+table.gwt td:first-child { width:13mm; }
+table.gwt th { background:none; border-bottom:.25mm solid var(--accent2); font-size:8.3pt; padding-top:0; }
+.flow { display:flex; align-items:stretch; gap:4mm; margin:2mm 0 4mm; break-inside:avoid; }
+.flow .box { flex:1; border-top:.6mm solid var(--accent2); padding:1.5mm 2mm 0 0; font-size:8.6pt; line-height:1.3; }
+.flow .box b { display:block; color:var(--accent); font-size:9.2pt; }
+.flow .arr { color:var(--accent2); padding:1mm 2.2mm 0; font-size:12pt; }
+.ok { color:var(--accent); font-weight:600; }
+</style></head><body>
+<header class="doc"><div class="kicker">Knowledge Map · 2.4</div><h1>Requirements Traceability Matrix</h1>
+<div class="subtitle">Контроль: от бизнес-цели до теста</div>
+<div class="meta"><span>Автор: <b>Гоибов Дадоджон Абдуназарович</b></span><span>Версия: <b>1.0</b></span><span>Дата: <b>14.10.2026</b></span></div>
+<div class="chain">Комплект требований: 2.1 PRD · 2.2 SRS · 2.3 User Stories · <b>2.4 RTM</b></div></header>
+
+<p>Матрица связывает каждое требование SRS с его источником (история, фича и бизнес-цель PRD) и с проверкой (тест-кейс и метрика PRD). Документ собран автоматически из тех же данных, что PRD, SRS и User Stories, поэтому идентификаторы во всех четырёх документах совпадают.</p>
+<h2><span class="n">1</span>Пример сквозной цепочки</h2>
+<div class="flow">
+<div class="box"><b>G-2 · M-0</b>Студент понимает, что изучать дальше</div>
+<div class="box"><b>F-7</b>Рекомендация следующего шага</div>
+<div class="box"><b>US-6</b>Хочу рекомендацию с объяснением</div>
+<div class="box"><b>FR-9</b>Не освоен, пререквизиты освоены, приоритет слабым местам</div>
+<div class="box"><b>TC-9.1, TC-9.2</b>Эталонные модели: рекомендован ожидаемый элемент</div>
+<div class="box"><b>M-2</b>≥ 50% рекомендаций начаты</div>
+</div>
+
+<h2><span class="n">2</span>Матрица трассируемости</h2>
+<table><colgroup><col style="width:7%"><col style="width:22%"><col style="width:12%"><col style="width:10%"><col style="width:10%"><col style="width:17%"><col style="width:12%"><col style="width:10%"></colgroup><thead><tr><th>ID</th><th>Требование</th><th>Источник: User Story</th><th>Источник: фича PRD</th><th>Источник: цель PRD</th><th>Проверка: тест-кейсы</th><th>Проверка: метрика PRD</th><th>Приоритет</th></tr></thead><tbody><tr><td class="id">FR-1</td><td>Регистрация и вход</td><td>US-1</td><td>F-1</td><td>G-1</td><td>TC-1.1, TC-1.2</td><td>—</td><td>Must</td></tr><tr><td class="id">FR-2</td><td>Модель курса и загрузка</td><td>US-8</td><td>F-2</td><td>G-3</td><td>TC-2.1, TC-2.2</td><td>—</td><td>Must</td></tr><tr><td class="id">FR-3</td><td>AI-черновик структуры</td><td>US-9</td><td>F-3</td><td>G-3</td><td>TC-3.1</td><td>—</td><td>Should</td></tr><tr><td class="id">FR-4</td><td>Банк заданий</td><td>US-2, US-10</td><td>F-4</td><td>G-3</td><td>TC-4.1, TC-4.2</td><td>—</td><td>Must</td></tr><tr><td class="id">FR-5</td><td>Диагностика по разделу</td><td>US-2</td><td>F-4</td><td>G-1</td><td>TC-5.1</td><td>—</td><td>Must</td></tr><tr><td class="id">FR-6</td><td>Проверка ответа</td><td>US-3</td><td>F-5</td><td>G-3</td><td>TC-6.1, TC-6.2</td><td>M-3</td><td>Must</td></tr><tr><td class="id">FR-7</td><td>Расчёт состояния элемента</td><td>US-4, US-5</td><td>F-6</td><td>G-1, G-3</td><td>TC-7.1</td><td>M-1</td><td>Must</td></tr><tr><td class="id">FR-8</td><td>Карта и карточка элемента</td><td>US-4, US-5</td><td>F-6</td><td>G-1</td><td>TC-8.1, TC-8.2</td><td>M-1</td><td>Must</td></tr><tr><td class="id">FR-9</td><td>Рекомендация следующего шага</td><td>US-6</td><td>F-7</td><td>G-2</td><td>TC-9.1, TC-9.2</td><td>M-0, M-2</td><td>Must</td></tr><tr><td class="id">FR-10</td><td>AI-разбор ошибки</td><td>US-7</td><td>F-8</td><td>G-2</td><td>TC-10.1</td><td>M-0</td><td>Should</td></tr><tr><td class="id">FR-11</td><td>Журнал событий</td><td><span class="muted">— (метрики PRD)</span></td><td>Метрики PRD</td><td>G-2</td><td>TC-11.1</td><td>M-2, GR-1</td><td>Must</td></tr><tr><td class="id">NFR-1</td><td>Производительность</td><td>US-4</td><td>F-6</td><td>G-1</td><td>TC-N1.1, TC-N1.2</td><td>GR-1</td><td>Must</td></tr><tr><td class="id">NFR-2</td><td>Надёжность</td><td>US-3</td><td>F-5</td><td>G-3</td><td>TC-N2.1</td><td>—</td><td>Must</td></tr><tr><td class="id">NFR-3</td><td>Качество AI-проверки</td><td>US-3</td><td>F-5</td><td>G-3</td><td>TC-N3.1</td><td>M-3</td><td>Must</td></tr><tr><td class="id">NFR-4</td><td>Безопасность и данные</td><td>US-1, US-7</td><td>F-1, F-8</td><td>G-1</td><td>TC-N4.1, TC-N4.2</td><td>—</td><td>Must</td></tr><tr><td class="id">NFR-5</td><td>Удобство использования</td><td>US-2, US-4</td><td>F-4, F-6</td><td>G-1</td><td>TC-N5.1</td><td>GR-1</td><td>Must</td></tr><tr><td class="id">NFR-6</td><td>Стоимость</td><td>US-7, US-9</td><td>F-3, F-8</td><td>G-2</td><td>TC-N6.1</td><td>GR-2</td><td>Must</td></tr></tbody></table>
+<div class="callout"><div class="big">0</div><div><b>Сирот нет.</b> Требований: 17 (11 ФТ, 6 НФТ); без источника: <span class="ok">0</span>; без теста: <span class="ok">0</span>. Историй: 10, каждая ссылается на требования SRS. Тест-кейсов: 25, каждый привязан к требованию. Все бизнес-цели и метрики PRD закрыты требованиями (раздел 3).</div></div>
+
+<h2><span class="n">3</span>Покрытие бизнес-целей и метрик PRD</h2>
+<table><colgroup><col style="width:7%"><col style="width:38%"><col style="width:17%"><col style="width:19%"><col style="width:19%"></colgroup><thead><tr><th>ID</th><th>Цель или метрика</th><th>User Stories</th><th>Требования</th><th>Как проверяется</th></tr></thead><tbody><tr><td class="id">G-1</td><td>Студент видит целостную картину своего освоения курса.</td><td>US-1, US-2, US-4, US-5</td><td>FR-1, FR-5, FR-7, FR-8, NFR-1, NFR-4, NFR-5</td><td>M-1</td></tr><tr><td class="id">G-2</td><td>Студент понимает, что изучать или повторять следующим.</td><td>US-6, US-7</td><td>FR-9, FR-10, FR-11, NFR-6</td><td>M-0, M-2</td></tr><tr><td class="id">G-3</td><td>Состояние на карте достоверно отражает знания студента.</td><td>US-3, US-5, US-8, US-9, US-10</td><td>FR-2, FR-3, FR-4, FR-6, FR-7, NFR-2, NFR-3</td><td>M-3</td></tr><tr><td class="id">M-0</td><td>Главная: Доля участников пилота, которые хотя бы иногда не понимают, что изучать или повторять следующим (≤ 40%)</td><td>US-6, US-7</td><td>FR-9, FR-10</td><td>Тот же вопрос, что в предварительном опросе, после 2 недель пилота</td></tr><tr><td class="id">M-1</td><td>Прокси: Доля участников, оценивших утверждение «я понимаю, что из курса уже освоил» на 4–5 из 5 (≥ 70%)</td><td>US-4, US-5</td><td>FR-7, FR-8</td><td>Опрос после 2 недель пилота</td></tr><tr><td class="id">M-2</td><td>Прокси: Доля показанных рекомендаций, по которым студент начал задание (≥ 50%)</td><td>US-6</td><td>FR-9, FR-11</td><td>Журнал событий (FR-11)</td></tr><tr><td class="id">M-3</td><td>Прокси: Совпадение AI-проверки развёрнутых ответов с ручной проверкой (≥ 85%)</td><td>US-3</td><td>FR-6, NFR-3</td><td>Контрольная выборка из 50 ответов (TC-N3.1)</td></tr><tr><td class="id">GR-1</td><td>Guardrail: Время от регистрации до первой карты с состояниями (медиана) (≤ 15 мин)</td><td>US-2, US-4</td><td>FR-11, NFR-1, NFR-5</td><td>Журнал событий (FR-11), тест TC-N5.1</td></tr><tr><td class="id">GR-2</td><td>Guardrail: Затраты на LLM-запросы на одного активного студента (≤ 100 ₽ / мес)</td><td>US-7, US-9</td><td>NFR-6</td><td>Счёт провайдера / число активных студентов</td></tr></tbody></table>
+
+<h2><span class="n">4</span>Тест-кейсы</h2>
+<table><colgroup><col style="width:8%"><col style="width:9%"><col style="width:38%"><col style="width:33%"><col style="width:12%"></colgroup><thead><tr><th>ID</th><th>Требование</th><th>Шаги</th><th>Ожидаемый результат</th><th>Тип</th></tr></thead><tbody><tr><td class="id">TC-1.1</td><td class="id">FR-1</td><td>Зарегистрироваться с новым email, выйти, войти снова</td><td>Вход успешен, открыт экран выбора раздела</td><td>e2e</td></tr><tr><td class="id">TC-1.2</td><td class="id">FR-1</td><td>Ввести верный email и неверный пароль; повторно зарегистрироваться на тот же email</td><td>Вход и повторная регистрация отклонены с сообщением</td><td>e2e</td></tr><tr><td class="id">TC-2.1</td><td class="id">FR-2</td><td>Загрузить CSV из 50 элементов и 70 связей</td><td>Создано 50 элементов и 70 связей</td><td>Интеграционный</td></tr><tr><td class="id">TC-2.2</td><td class="id">FR-2</td><td>Загрузить CSV, в котором A зависит от B, B от C, а C от A</td><td>Файл отклонён, указаны строка и элементы цикла; модель не изменилась</td><td>Интеграционный</td></tr><tr><td class="id">TC-3.1</td><td class="id">FR-3</td><td>Загрузить PDF лекции; войти студентом; опубликовать черновик; войти студентом снова</td><td>До публикации черновик не виден, после — элементы на карте</td><td>Ручной</td></tr><tr><td class="id">TC-4.1</td><td class="id">FR-4</td><td>Сохранить задание без привязки к элементу</td><td>Сохранение отклонено</td><td>API</td></tr><tr><td class="id">TC-4.2</td><td class="id">FR-4</td><td>Создать по одному заданию трёх типов и ответить на них</td><td>Все три типа отображаются и принимают ответ</td><td>e2e</td></tr><tr><td class="id">TC-5.1</td><td class="id">FR-5</td><td>Запустить диагностику раздела из 6 тем 20 раз</td><td>Каждый раз 10–15 заданий, все 6 тем покрыты; после завершения открыта карта</td><td>Unit + e2e</td></tr><tr><td class="id">TC-6.1</td><td class="id">FR-6</td><td>Числовое задание: эталон 1/3, допуск 0,01; ответы 0,33 и 0,3</td><td>0,33 — «верно», 0,3 — «неверно», показан эталон</td><td>Unit</td></tr><tr><td class="id">TC-6.2</td><td class="id">FR-6</td><td>Развёрнутый ответ при заглушке LLM</td><td>Показаны результат и пояснение</td><td>Интеграционный</td></tr><tr><td class="id">TC-7.1</td><td class="id">FR-7</td><td>Наборы попыток (1 — верно, 0 — неверно): нет попыток · 1 · 1; 1; 1 · 1; 1; 0 · 0; 0 · 0,5; 0; 1; 0; 0 · 1; 1; 1; 1; 0</td><td>не изучено · частично · освоено · частично (67%) · слабое место · слабое место (30%) · освоено (80%)</td><td>Unit</td></tr><tr><td class="id">TC-8.1</td><td class="id">FR-8</td><td>Открыть карту тестового студента с элементами во всех 4 состояниях</td><td>Все элементы видны; 4 состояния различимы по цвету и значку</td><td>Ручной</td></tr><tr><td class="id">TC-8.2</td><td class="id">FR-8</td><td>Открыть карточку элемента с 2 пререквизитами и 3 зависимыми; нажать на пререквизит</td><td>Все поля карточки на месте; открыта карточка пререквизита</td><td>e2e</td></tr><tr><td class="id">TC-9.1</td><td class="id">FR-9</td><td>Модель: A (освоено) — пререквизит для B (слабое место, 1 зависимый) и для C (частично, 3 зависимых)</td><td>Рекомендован B с текстом причины</td><td>Unit</td></tr><tr><td class="id">TC-9.2</td><td class="id">FR-9</td><td>Модель: A (не изучено) — пререквизит для B (не изучено)</td><td>Рекомендован A как неосвоенный пререквизит</td><td>Unit</td></tr><tr><td class="id">TC-10.1</td><td class="id">FR-10</td><td>Запросить разбор для 20 неверных ответов</td><td>В 20 из 20 разборов ссылка ведёт на существующий элемент</td><td>Ручной</td></tr><tr><td class="id">TC-11.1</td><td class="id">FR-11</td><td>Пройти сценарий: регистрация, диагностика, показ рекомендации, «Начать»</td><td>В журнале 4 типа событий с id и временем</td><td>Интеграционный</td></tr><tr><td class="id">TC-N1.1</td><td class="id">NFR-1</td><td>Открыть карту из 300 элементов, 5 замеров</td><td>Каждый замер ≤ 2 с</td><td>Замер</td></tr><tr><td class="id">TC-N1.2</td><td class="id">NFR-1</td><td>Нагрузочный тест: 50 пользователей, 10 минут</td><td>p95 запросов без LLM ≤ 500 мс</td><td>Нагрузочный</td></tr><tr><td class="id">TC-N2.1</td><td class="id">NFR-2</td><td>Отключить LLM API, отправить развёрнутый ответ, включить API</td><td>Ответ «на проверке»; карта работает; ответ проверен ≤ 10 мин после включения</td><td>Интеграционный</td></tr><tr><td class="id">TC-N3.1</td><td class="id">NFR-3</td><td>Проверить 50 ответов вручную и с помощью AI</td><td>Совпадение ≥ 85%</td><td>Ручной</td></tr><tr><td class="id">TC-N4.1</td><td class="id">NFR-4</td><td>Студент A запрашивает данные студента B и API администратора</td><td>Ответ 403, данные не возвращены</td><td>API</td></tr><tr><td class="id">TC-N4.2</td><td class="id">NFR-4</td><td>Проверить таблицу пользователей и журнал запросов к LLM</td><td>Паролей в открытом виде нет; в запросах к LLM нет email, имени, id</td><td>Аудит</td></tr><tr><td class="id">TC-N5.1</td><td class="id">NFR-5</td><td>3 студента впервые проходят путь от регистрации до первой карты; карта в оттенках серого</td><td>Медиана ≤ 15 мин; состояния различимы по значку</td><td>Юзабилити</td></tr><tr><td class="id">TC-N6.1</td><td class="id">NFR-6</td><td>Сделать 51 LLM-запрос за сутки; рассчитать стоимость за неделю пилота</td><td>51-й запрос отклонён; ≤ 100 ₽ на студента в месяц</td><td>API + расчёт</td></tr></tbody></table>
+</body></html>

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+
+# материалы курса и рабочие заметки
+lectures/
+task.md
+
+# копии одностраничника, актуальная версия в docs/
+knowledge_map_onepager.html
+knowledge_map_onepager.pdf

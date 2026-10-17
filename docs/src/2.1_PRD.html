@@ -1,0 +1,123 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Product Requirements Document</title>
+<style>
+@page { size: A4 portrait; margin: 17mm 18mm 18mm; }
+:root { --ink:#202b36; --muted:#5d6b7a; --accent:#344f77; --accent2:#607da7; --rule:#d6dde6; --tint:#f2f5f9; }
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; background:#fff; }
+body { font-family:'Noto Sans', Arial, sans-serif; font-size:10pt; line-height:1.45; color:var(--ink);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+header.doc { border-bottom:.35mm solid var(--accent2); padding-bottom:4.5mm; margin-bottom:2mm; }
+.kicker { font-size:8.3pt; letter-spacing:.13em; text-transform:uppercase; color:var(--accent2); font-weight:600; }
+h1 { font-size:23pt; line-height:1.1; margin:1.5mm 0 1.2mm; letter-spacing:-.4pt; }
+.subtitle { font-size:11pt; color:var(--muted); }
+.meta { display:flex; flex-wrap:wrap; gap:2mm 8mm; margin-top:4mm; font-size:8.8pt; color:var(--muted); }
+.meta b { color:var(--ink); font-weight:600; }
+.chain { margin-top:2.5mm; font-size:8.8pt; color:var(--muted); }
+.chain b { color:var(--accent); }
+h2 { font-size:13.5pt; color:var(--accent); margin:7.5mm 0 2.8mm; break-after:avoid; }
+h2 .n { color:var(--accent2); font-weight:500; margin-right:2.2mm; }
+h3 { font-size:10.8pt; margin:4.5mm 0 1.8mm; break-after:avoid; }
+p { margin:0 0 2.2mm; }
+ul, ol { margin:0 0 2.5mm; padding-left:5mm; }
+li { margin-bottom:.9mm; }
+table { width:100%; border-collapse:collapse; font-size:8.9pt; line-height:1.38; margin:1mm 0 3mm; }
+thead { display:table-header-group; }
+th { text-align:left; font-weight:600; color:var(--accent); background:var(--tint); padding:1.7mm 2mm;
+  border-bottom:.35mm solid var(--accent2); vertical-align:bottom; }
+td { padding:1.7mm 2mm; border-bottom:.25mm solid var(--rule); vertical-align:top; }
+tr { break-inside:avoid; }
+.id { font-weight:600; color:var(--accent); white-space:nowrap; }
+.nw { white-space:nowrap; }
+.muted { color:var(--muted); }
+.small { font-size:8.6pt; }
+.lead { font-size:12.5pt; line-height:1.42; font-weight:500; margin:1mm 0 2mm; }
+.callout { display:flex; gap:5mm; align-items:flex-start; border-left:.8mm solid var(--accent2);
+  padding:1.2mm 0 1.2mm 4mm; margin:3mm 0 3.5mm; break-inside:avoid; }
+.big { font-size:21pt; font-weight:700; color:var(--accent); line-height:1; white-space:nowrap; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:7mm; }
+.cols > div { min-width:0; }
+.story { border-top:.25mm solid var(--rule); padding-top:3.2mm; margin-top:3.6mm; break-inside:avoid; }
+.story-head { display:flex; align-items:baseline; gap:2.5mm; }
+.story-head .t { font-size:11pt; font-weight:600; }
+.story-head .tags { margin-left:auto; font-size:8.3pt; color:var(--muted); white-space:nowrap; }
+.connextra { margin:1.6mm 0 2mm; }
+.connextra .k { color:var(--accent); font-weight:600; }
+table.gwt td:first-child { width:13mm; }
+table.gwt th { background:none; border-bottom:.25mm solid var(--accent2); font-size:8.3pt; padding-top:0; }
+.flow { display:flex; align-items:stretch; gap:4mm; margin:2mm 0 4mm; break-inside:avoid; }
+.flow .box { flex:1; border-top:.6mm solid var(--accent2); padding:1.5mm 2mm 0 0; font-size:8.6pt; line-height:1.3; }
+.flow .box b { display:block; color:var(--accent); font-size:9.2pt; }
+.flow .arr { color:var(--accent2); padding:1mm 2.2mm 0; font-size:12pt; }
+.ok { color:var(--accent); font-weight:600; }
+</style></head><body>
+<header class="doc"><div class="kicker">Knowledge Map · 2.1</div><h1>Product Requirements Document</h1>
+<div class="subtitle">Зачем: проблема, цели, метрики, аудитория и границы MVP</div>
+<div class="meta"><span>Автор: <b>Гоибов Дадоджон Абдуназарович</b></span><span>Версия: <b>1.0</b></span><span>Дата: <b>14.10.2026</b></span></div>
+<div class="chain">Комплект требований: <b>2.1 PRD</b> · 2.2 SRS · 2.3 User Stories · 2.4 RTM</div></header>
+
+<h2><span class="n">1</span>One-liner</h2>
+<p class="lead">Knowledge Map — интерактивная карта университетского курса для студентов, которая показывает, что студент уже освоил, где у него пробелы и что изучать дальше.</p>
+<p>Курс представлен как карта связанных элементов: разделы, темы, понятия, знания, умения и навыки, с зависимостями между ними. Студент выполняет диагностические и учебные задания, система обновляет состояние элементов и предлагает следующий шаг. Структурная основа продукта — модель курса (онтология); AI работает поверх неё: проверяет развёрнутые ответы, разбирает ошибки, помогает составить структуру курса.</p>
+
+<h2><span class="n">2</span>Проблема</h2>
+<p>Студенты учатся по лекциям, семинарам, учебникам, материалам прошлых лет и AI-сервисам, но не видят курс как единую систему. При подготовке к аттестации им сложно понять, что уже освоено, где пробелы, какие темы связаны и что повторять следующим. Оценка за отдельный тест показывает одну попытку, а не картину освоения курса.</p>
+<div class="callout"><div class="big">78,6%</div><div>11 из 14 опрошенных студентов хотя бы иногда не понимают, какую тему изучать или повторять следующей. Средняя оценка полезности карты знаний — <b>4,21 из 5</b>.<br><span class="muted small">Предварительный опрос, сентябрь 2026. Выборка мала, поэтому главная метрика повторно измеряется в пилоте тем же вопросом.</span></div></div>
+<p>Существующие AI-сервисы отвечают на вопрос «объясни мне тему», но не хранят структуру конкретного курса и состояние студента в ней, поэтому не отвечают на вопросы «что я уже освоил?» и «что делать дальше?».</p>
+
+<h2><span class="n">3</span>Цели и метрики успеха</h2>
+<table><colgroup><col style="width:10%"><col style="width:90%"></colgroup><thead><tr><th>ID</th><th>Бизнес-цель</th></tr></thead><tbody><tr><td class="id">G-1</td><td>Студент видит целостную картину своего освоения курса.</td></tr><tr><td class="id">G-2</td><td>Студент понимает, что изучать или повторять следующим.</td></tr><tr><td class="id">G-3</td><td>Состояние на карте достоверно отражает знания студента.</td></tr></tbody></table>
+<table><colgroup><col style="width:7%"><col style="width:10%"><col style="width:31%"><col style="width:8%"><col style="width:10%"><col style="width:25%"><col style="width:9%"></colgroup><thead><tr><th>ID</th><th>Тип</th><th>Метрика</th><th>Сейчас</th><th>Цель</th><th>Как измеряем</th><th>Цель PRD</th></tr></thead><tbody><tr><td class="id">M-0</td><td><b>Главная</b></td><td>Доля участников пилота, которые хотя бы иногда не понимают, что изучать или повторять следующим</td><td>78,6%</td><td><span class="nw">≤ 40%</span></td><td>Тот же вопрос, что в предварительном опросе, после 2 недель пилота</td><td>G-2</td></tr><tr><td class="id">M-1</td><td>Прокси</td><td>Доля участников, оценивших утверждение «я понимаю, что из курса уже освоил» на 4–5 из 5</td><td>—</td><td><span class="nw">≥ 70%</span></td><td>Опрос после 2 недель пилота</td><td>G-1</td></tr><tr><td class="id">M-2</td><td>Прокси</td><td>Доля показанных рекомендаций, по которым студент начал задание</td><td>—</td><td><span class="nw">≥ 50%</span></td><td>Журнал событий (FR-11)</td><td>G-2</td></tr><tr><td class="id">M-3</td><td>Прокси</td><td>Совпадение AI-проверки развёрнутых ответов с ручной проверкой</td><td>—</td><td><span class="nw">≥ 85%</span></td><td>Контрольная выборка из 50 ответов (TC-N3.1)</td><td>G-3</td></tr><tr><td class="id">GR-1</td><td>Guardrail</td><td>Время от регистрации до первой карты с состояниями (медиана)</td><td>—</td><td><span class="nw">≤ 15 мин</span></td><td>Журнал событий (FR-11), тест TC-N5.1</td><td>—</td></tr><tr><td class="id">GR-2</td><td>Guardrail</td><td>Затраты на LLM-запросы на одного активного студента</td><td>—</td><td><span class="nw">≤ 100 ₽ / мес</span></td><td>Счёт провайдера / число активных студентов</td><td>—</td></tr></tbody></table>
+<p class="small muted">Условия пилота: не менее 10 студентов, изучающих «Теорию вероятностей», не менее 2 недель.</p>
+
+<h2><span class="n">4</span>Аудитория</h2>
+<table><colgroup><col style="width:34%"><col style="width:14%"><col style="width:52%"></colgroup><thead><tr><th>Персона</th><th>Тип</th><th>Цель</th></tr></thead><tbody><tr><td>Студент 2-го курса, изучающий «Теорию вероятностей»</td><td>Первичная</td><td>Готовится к аттестации; за оставшиеся недели закрыть пробелы и не тратить время на то, что уже знает.</td></tr><tr><td>Администратор курса (автор проекта или ассистент курса)</td><td>Вторичная</td><td>Подготовить карту курса и банк заданий, не создавая сотни элементов вручную.</td></tr><tr><td>Школьник, готовящийся к ЕГЭ</td><td>Негативная</td><td>Для него не делаем: другая программа и формат аттестации.</td></tr></tbody></table>
+<p>Пилот — курс «Теория вероятностей». Адаптация под другие дисциплины — гипотеза, которая проверяется после пилота.</p>
+
+<h2><span class="n">5</span>Non-goals: что не делаем в MVP</h2>
+<div class="cols"><div><ul>
+<li>Несколько курсов и каталог курсов.</li>
+<li>Интеграцию с LMS университета.</li>
+<li>Аналитику для преподавателя по группе.</li>
+<li>Игровую визуализацию карты в виде «мира».</li>
+</ul></div><div><ul>
+<li>Мобильное приложение и мобильную вёрстку.</li>
+<li>Генерацию учебного контента (конспектов, лекций).</li>
+<li>Оплату, подписки, социальные функции.</li>
+</ul></div></div>
+
+<h2><span class="n">6</span>Scope решения</h2>
+<div class="cols"><div><h3>Студент</h3><ol>
+<li>Регистрируется и проходит короткую диагностику по разделу.</li>
+<li>Видит карту курса: что освоено, освоено частично, является слабым местом или не изучено.</li>
+<li>Открывает элемент: от чего он зависит и почему у него такое состояние.</li>
+<li>Получает рекомендацию следующего шага с объяснением.</li>
+<li>Решает задания, получает разбор ошибок; карта обновляется.</li>
+</ol></div><div><h3>Администратор курса</h3><ol>
+<li>Загружает структуру курса из таблицы или получает AI-черновик по лекциям.</li>
+<li>Проверяет черновик и публикует структуру.</li>
+<li>Наполняет банк заданий с привязкой к элементам курса.</li>
+</ol></div></div>
+<table><colgroup><col style="width:8%"><col style="width:50%"><col style="width:12%"><col style="width:13%"><col style="width:17%"></colgroup><thead><tr><th>ID</th><th>Фича</th><th>Приоритет</th><th>Цель</th><th>Требования SRS</th></tr></thead><tbody><tr><td class="id">F-1</td><td>Учётная запись студента</td><td>Must</td><td>G-1</td><td>FR-1</td></tr><tr><td class="id">F-2</td><td>Модель курса и её загрузка из файла</td><td>Must</td><td>G-1, G-3</td><td>FR-2</td></tr><tr><td class="id">F-3</td><td>AI-черновик структуры курса по материалам</td><td>Should</td><td>G-3</td><td>FR-3</td></tr><tr><td class="id">F-4</td><td>Банк заданий и диагностика по разделу</td><td>Must</td><td>G-1, G-3</td><td>FR-4, FR-5</td></tr><tr><td class="id">F-5</td><td>Проверка ответов сразу после ответа</td><td>Must</td><td>G-3</td><td>FR-6</td></tr><tr><td class="id">F-6</td><td>Карта знаний и карточка элемента</td><td>Must</td><td>G-1</td><td>FR-7, FR-8</td></tr><tr><td class="id">F-7</td><td>Рекомендация следующего шага с объяснением</td><td>Must</td><td>G-2</td><td>FR-9</td></tr><tr><td class="id">F-8</td><td>AI-разбор ошибки</td><td>Should</td><td>G-2</td><td>FR-10</td></tr></tbody></table>
+
+<h2><span class="n">7</span>Допущения, ограничения, зависимости</h2>
+<ul>
+<li><b>Допущения:</b> модель курса содержит 60–300 элементов и составляется за 1–2 недели с помощью AI-черновика; для диагностики раздела достаточно 10–15 заданий.</li>
+<li><b>Ограничения:</b> проект выполняет один автор в рамках семестра; сроки задаются контрольными точками курса.</li>
+<li><b>Зависимости:</b> внешний LLM API; материалы курса; участники пилота из числа студентов курса.</li>
+</ul>
+
+<h2><span class="n">8</span>Риски</h2>
+<table><colgroup><col style="width:38%"><col style="width:20%"><col style="width:42%"></colgroup><thead><tr><th>Риск</th><th>Вероятность / влияние</th><th>Ответ</th></tr></thead><tbody><tr><td>Составление модели курса займёт больше времени</td><td>Высокая / высокое</td><td>Начать с одного раздела; AI-черновик и ручная проверка; загрузка из таблицы</td></tr><tr><td>AI неверно проверяет ответы, карта искажается</td><td>Средняя / высокое</td><td>Большинство заданий с автопроверкой; рубрики; контрольная выборка (M-3)</td></tr><tr><td>Мало участников пилота</td><td>Средняя / среднее</td><td>Договориться с учебной группой заранее; пилот перед контрольной неделей</td></tr><tr><td>Недоступность или подорожание LLM API</td><td>Низкая / среднее</td><td>Карта, автопроверка и рекомендации работают без LLM (NFR-2); лимит запросов (NFR-6)</td></tr></tbody></table>
+
+<h2><span class="n">9</span>Вехи и критерии релиза</h2>
+<table><colgroup><col style="width:27%"><col style="width:18%"><col style="width:55%"></colgroup><thead><tr><th>Веха</th><th>Срок</th><th>Критерий</th></tr></thead><tbody><tr><td>Комплект требований</td><td>14.10.2026</td><td>У каждого требования есть источник и тест в 2.4 RTM</td></tr><tr><td>Контрольная точка 1</td><td>17.10.2026</td><td>Защита постановки, требований, backlog, roadmap, архитектуры</td></tr><tr><td>Первая итерация MVP</td><td>к КТ 2</td><td>Сквозной сценарий по одному разделу: диагностика, карта, рекомендация</td></tr><tr><td>Пилот</td><td>до финальной защиты</td><td>≥ 10 студентов, ≥ 2 недели, измерены все метрики раздела 3</td></tr></tbody></table>
+<p><b>Критерий релиза MVP:</b> пройдены все тест-кейсы Must-требований из 2.4 RTM; модель хотя бы одного раздела проверена вручную.</p>
+
+<h2><span class="n">10</span>Открытые вопросы</h2>
+<ul>
+<li>Достаточно ли простого правила «освоено» (FR-7), или нужна вероятностная модель знаний?</li>
+<li>Нужно ли согласовать модель курса с преподавателем кафедры до пилота?</li>
+<li>Какой LLM-провайдер выбрать с учётом GR-2 и доступности?</li>
+<li>Модель монетизации: платные AI-разборы в сессию или лицензия для кафедр — проверяется интервью после пилота.</li>
+</ul>
+</body></html>

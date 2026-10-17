@@ -1,0 +1,116 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>User Stories</title>
+<style>
+@page { size: A4 portrait; margin: 17mm 18mm 18mm; }
+:root { --ink:#202b36; --muted:#5d6b7a; --accent:#344f77; --accent2:#607da7; --rule:#d6dde6; --tint:#f2f5f9; }
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; background:#fff; }
+body { font-family:'Noto Sans', Arial, sans-serif; font-size:10pt; line-height:1.45; color:var(--ink);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+header.doc { border-bottom:.35mm solid var(--accent2); padding-bottom:4.5mm; margin-bottom:2mm; }
+.kicker { font-size:8.3pt; letter-spacing:.13em; text-transform:uppercase; color:var(--accent2); font-weight:600; }
+h1 { font-size:23pt; line-height:1.1; margin:1.5mm 0 1.2mm; letter-spacing:-.4pt; }
+.subtitle { font-size:11pt; color:var(--muted); }
+.meta { display:flex; flex-wrap:wrap; gap:2mm 8mm; margin-top:4mm; font-size:8.8pt; color:var(--muted); }
+.meta b { color:var(--ink); font-weight:600; }
+.chain { margin-top:2.5mm; font-size:8.8pt; color:var(--muted); }
+.chain b { color:var(--accent); }
+h2 { font-size:13.5pt; color:var(--accent); margin:7.5mm 0 2.8mm; break-after:avoid; }
+h2 .n { color:var(--accent2); font-weight:500; margin-right:2.2mm; }
+h3 { font-size:10.8pt; margin:4.5mm 0 1.8mm; break-after:avoid; }
+p { margin:0 0 2.2mm; }
+ul, ol { margin:0 0 2.5mm; padding-left:5mm; }
+li { margin-bottom:.9mm; }
+table { width:100%; border-collapse:collapse; font-size:8.9pt; line-height:1.38; margin:1mm 0 3mm; }
+thead { display:table-header-group; }
+th { text-align:left; font-weight:600; color:var(--accent); background:var(--tint); padding:1.7mm 2mm;
+  border-bottom:.35mm solid var(--accent2); vertical-align:bottom; }
+td { padding:1.7mm 2mm; border-bottom:.25mm solid var(--rule); vertical-align:top; }
+tr { break-inside:avoid; }
+.id { font-weight:600; color:var(--accent); white-space:nowrap; }
+.nw { white-space:nowrap; }
+.muted { color:var(--muted); }
+.small { font-size:8.6pt; }
+.lead { font-size:12.5pt; line-height:1.42; font-weight:500; margin:1mm 0 2mm; }
+.callout { display:flex; gap:5mm; align-items:flex-start; border-left:.8mm solid var(--accent2);
+  padding:1.2mm 0 1.2mm 4mm; margin:3mm 0 3.5mm; break-inside:avoid; }
+.big { font-size:21pt; font-weight:700; color:var(--accent); line-height:1; white-space:nowrap; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:7mm; }
+.cols > div { min-width:0; }
+.story { border-top:.25mm solid var(--rule); padding-top:3.2mm; margin-top:3.6mm; break-inside:avoid; }
+.story-head { display:flex; align-items:baseline; gap:2.5mm; }
+.story-head .t { font-size:11pt; font-weight:600; }
+.story-head .tags { margin-left:auto; font-size:8.3pt; color:var(--muted); white-space:nowrap; }
+.connextra { margin:1.6mm 0 2mm; }
+.connextra .k { color:var(--accent); font-weight:600; }
+table.gwt td:first-child { width:13mm; }
+table.gwt th { background:none; border-bottom:.25mm solid var(--accent2); font-size:8.3pt; padding-top:0; }
+.flow { display:flex; align-items:stretch; gap:4mm; margin:2mm 0 4mm; break-inside:avoid; }
+.flow .box { flex:1; border-top:.6mm solid var(--accent2); padding:1.5mm 2mm 0 0; font-size:8.6pt; line-height:1.3; }
+.flow .box b { display:block; color:var(--accent); font-size:9.2pt; }
+.flow .arr { color:var(--accent2); padding:1mm 2.2mm 0; font-size:12pt; }
+.ok { color:var(--accent); font-weight:600; }
+</style></head><body>
+<header class="doc"><div class="kicker">Knowledge Map · 2.3</div><h1>User Stories</h1>
+<div class="subtitle">Сценарии глазами пользователя и критерии приёмки</div>
+<div class="meta"><span>Автор: <b>Гоибов Дадоджон Абдуназарович</b></span><span>Версия: <b>1.0</b></span><span>Дата: <b>14.10.2026</b></span></div>
+<div class="chain">Комплект требований: 2.1 PRD · 2.2 SRS · <b>2.3 User Stories</b> · 2.4 RTM</div></header>
+
+<p>Формат — Connextra: <b>как</b> [роль], <b>я хочу</b> [цель], <b>чтобы</b> [выгода]. Критерии приёмки — Given–When–Then (Дано — Когда — Тогда). Одна история — одна ценность. Роли — персоны из PRD: студент (первичная) и администратор курса (вторичная). В строке истории справа: приоритет · требования SRS · цель PRD.</p>
+<h2><span class="n">1</span>Сводная таблица</h2>
+<table><colgroup><col style="width:8%"><col style="width:15%"><col style="width:33%"><col style="width:11%"><col style="width:22%"><col style="width:11%"></colgroup><thead><tr><th>ID</th><th>Роль</th><th>История</th><th>Приоритет</th><th>Требования SRS</th><th>Цель PRD</th></tr></thead><tbody><tr><td class="id">US-1</td><td>Студент</td><td>Регистрация и вход</td><td>Must</td><td>FR-1, NFR-4</td><td>G-1</td></tr><tr><td class="id">US-2</td><td>Студент</td><td>Диагностика по разделу</td><td>Must</td><td>FR-4, FR-5, NFR-5</td><td>G-1, GR-1</td></tr><tr><td class="id">US-3</td><td>Студент</td><td>Результат сразу после ответа</td><td>Must</td><td>FR-6, NFR-2, NFR-3</td><td>G-3</td></tr><tr><td class="id">US-4</td><td>Студент</td><td>Карта курса с состояниями</td><td>Must</td><td>FR-7, FR-8, NFR-1, NFR-5</td><td>G-1</td></tr><tr><td class="id">US-5</td><td>Студент</td><td>Почему элемент слабый</td><td>Must</td><td>FR-7, FR-8</td><td>G-1, G-3</td></tr><tr><td class="id">US-6</td><td>Студент</td><td>Рекомендация следующего шага</td><td>Must</td><td>FR-9</td><td>G-2</td></tr><tr><td class="id">US-7</td><td>Студент</td><td>Разбор ошибки</td><td>Should</td><td>FR-10, NFR-4, NFR-6</td><td>G-2</td></tr><tr><td class="id">US-8</td><td>Администратор</td><td>Загрузка модели курса</td><td>Must</td><td>FR-2</td><td>G-3</td></tr><tr><td class="id">US-9</td><td>Администратор</td><td>AI-черновик структуры</td><td>Should</td><td>FR-3, NFR-6</td><td>G-3</td></tr><tr><td class="id">US-10</td><td>Администратор</td><td>Банк заданий</td><td>Must</td><td>FR-4</td><td>G-3</td></tr></tbody></table>
+<p class="small muted">FR-11 (журнал событий) не имеет пользовательской истории: его источник — метрики PRD M-2 и GR-1 (см. 2.4 RTM).</p>
+<h2><span class="n">2</span>Истории студента</h2>
+<section class="story">
+<div class="story-head"><span class="id">US-1</span><span class="t">Регистрация и вход</span>
+<span class="tags">Must · FR-1, NFR-4 · G-1</span></div>
+<p class="connextra"><span class="k">Как</span> студент, <span class="k">я хочу</span> зарегистрироваться по email и паролю, <span class="k">чтобы</span> мой прогресс по курсу сохранялся между сессиями.</p>
+<table class="gwt"><colgroup><col style="width:9%"><col style="width:30%"><col style="width:30%"><col style="width:31%"></colgroup>
+<thead><tr><th>Критерий</th><th>Дано</th><th>Когда</th><th>Тогда</th></tr></thead><tbody><tr><td class="id">AC-1.1</td><td>email ещё не зарегистрирован</td><td>я ввожу email и пароль и нажимаю «Зарегистрироваться»</td><td>я попадаю на экран выбора раздела</td></tr><tr><td class="id">AC-1.2</td><td>я зарегистрирован</td><td>я ввожу неверный пароль</td><td>вход отклоняется с сообщением «Неверный email или пароль»</td></tr></tbody></table></section><section class="story">
+<div class="story-head"><span class="id">US-2</span><span class="t">Диагностика по разделу</span>
+<span class="tags">Must · FR-4, FR-5, NFR-5 · G-1, GR-1</span></div>
+<p class="connextra"><span class="k">Как</span> студент, <span class="k">я хочу</span> пройти короткую диагностику по разделу, <span class="k">чтобы</span> система узнала мой уровень без прохождения всего курса.</p>
+<table class="gwt"><colgroup><col style="width:9%"><col style="width:30%"><col style="width:30%"><col style="width:31%"></colgroup>
+<thead><tr><th>Критерий</th><th>Дано</th><th>Когда</th><th>Тогда</th></tr></thead><tbody><tr><td class="id">AC-2.1</td><td>я выбрал раздел из 6 тем</td><td>я начинаю диагностику</td><td>мне предложено 10–15 заданий, по каждой теме — хотя бы одно</td></tr><tr><td class="id">AC-2.2</td><td>я ответил на последнее задание</td><td>я нажимаю «Завершить»</td><td>открывается карта с состояниями элементов раздела</td></tr></tbody></table></section><section class="story">
+<div class="story-head"><span class="id">US-3</span><span class="t">Результат сразу после ответа</span>
+<span class="tags">Must · FR-6, NFR-2, NFR-3 · G-3</span></div>
+<p class="connextra"><span class="k">Как</span> студент, <span class="k">я хочу</span> сразу после ответа видеть результат и эталонное решение, <span class="k">чтобы</span> разобраться в ошибке, пока задача свежа в памяти.</p>
+<table class="gwt"><colgroup><col style="width:9%"><col style="width:30%"><col style="width:30%"><col style="width:31%"></colgroup>
+<thead><tr><th>Критерий</th><th>Дано</th><th>Когда</th><th>Тогда</th></tr></thead><tbody><tr><td class="id">AC-3.1</td><td>числовое задание с эталоном 1/3 и допуском 0,01</td><td>я отвечаю 0,33</td><td>я вижу «верно» и эталонное решение</td></tr><tr><td class="id">AC-3.2</td><td>задание с развёрнутым ответом</td><td>я отправляю ответ</td><td>не позднее чем через 15 с я вижу результат и пояснение</td></tr><tr><td class="id">AC-3.3</td><td>сервис LLM недоступен</td><td>я отправляю развёрнутый ответ</td><td>ответ сохранён со статусом «на проверке», и я могу решать дальше</td></tr></tbody></table></section><section class="story">
+<div class="story-head"><span class="id">US-4</span><span class="t">Карта курса с состояниями</span>
+<span class="tags">Must · FR-7, FR-8, NFR-1, NFR-5 · G-1</span></div>
+<p class="connextra"><span class="k">Как</span> студент, <span class="k">я хочу</span> видеть карту курса, где отмечено, что я освоил, а что нет, <span class="k">чтобы</span> понимать общую картину своей подготовки.</p>
+<table class="gwt"><colgroup><col style="width:9%"><col style="width:30%"><col style="width:30%"><col style="width:31%"></colgroup>
+<thead><tr><th>Критерий</th><th>Дано</th><th>Когда</th><th>Тогда</th></tr></thead><tbody><tr><td class="id">AC-4.1</td><td>я прошёл диагностику</td><td>я открываю карту</td><td>каждый элемент отмечен одним из 4 состояний цветом и значком</td></tr><tr><td class="id">AC-4.2</td><td>курс из 300 элементов</td><td>я открываю карту</td><td>она отображается не более чем за 2 с</td></tr></tbody></table></section><section class="story">
+<div class="story-head"><span class="id">US-5</span><span class="t">Почему элемент слабый</span>
+<span class="tags">Must · FR-7, FR-8 · G-1, G-3</span></div>
+<p class="connextra"><span class="k">Как</span> студент, <span class="k">я хочу</span> открыть элемент и увидеть, почему он отмечен как слабое место и от чего он зависит, <span class="k">чтобы</span> понять, какую базу нужно подтянуть.</p>
+<table class="gwt"><colgroup><col style="width:9%"><col style="width:30%"><col style="width:30%"><col style="width:31%"></colgroup>
+<thead><tr><th>Критерий</th><th>Дано</th><th>Когда</th><th>Тогда</th></tr></thead><tbody><tr><td class="id">AC-5.1</td><td>элемент в состоянии «слабое место»</td><td>я открываю его карточку</td><td>я вижу учтённые попытки и правило: «1 из 4 верно — меньше 50%»</td></tr><tr><td class="id">AC-5.2</td><td>открыта карточка элемента</td><td>я нажимаю на пререквизит</td><td>открывается карточка пререквизита с его состоянием</td></tr></tbody></table></section><section class="story">
+<div class="story-head"><span class="id">US-6</span><span class="t">Рекомендация следующего шага</span>
+<span class="tags">Must · FR-9 · G-2</span></div>
+<p class="connextra"><span class="k">Как</span> студент, <span class="k">я хочу</span> получать рекомендацию, что изучать дальше, с объяснением причины, <span class="k">чтобы</span> не тратить время на выбор темы.</p>
+<table class="gwt"><colgroup><col style="width:9%"><col style="width:30%"><col style="width:30%"><col style="width:31%"></colgroup>
+<thead><tr><th>Критерий</th><th>Дано</th><th>Когда</th><th>Тогда</th></tr></thead><tbody><tr><td class="id">AC-6.1</td><td>у элемента освоены все пререквизиты, а сам он — слабое место</td><td>я открываю блок «Следующий шаг»</td><td>рекомендован этот элемент с текстом причины</td></tr><tr><td class="id">AC-6.2</td><td>показана рекомендация</td><td>я нажимаю «Начать»</td><td>открывается задание по рекомендованному элементу</td></tr></tbody></table></section><section class="story">
+<div class="story-head"><span class="id">US-7</span><span class="t">Разбор ошибки</span>
+<span class="tags">Should · FR-10, NFR-4, NFR-6 · G-2</span></div>
+<p class="connextra"><span class="k">Как</span> студент, <span class="k">я хочу</span> получить разбор ошибки с указанием темы, которую нужно повторить, <span class="k">чтобы</span> повторять именно то, чего мне не хватает.</p>
+<table class="gwt"><colgroup><col style="width:9%"><col style="width:30%"><col style="width:30%"><col style="width:31%"></colgroup>
+<thead><tr><th>Критерий</th><th>Дано</th><th>Когда</th><th>Тогда</th></tr></thead><tbody><tr><td class="id">AC-7.1</td><td>мой ответ проверен как «неверно»</td><td>я нажимаю «Разобрать ошибку»</td><td>я вижу описание ошибки и ссылку на один элемент карты</td></tr><tr><td class="id">AC-7.2</td><td>я сделал 50 LLM-запросов за сутки</td><td>я запрашиваю ещё один разбор</td><td>система сообщает о дневном лимите</td></tr></tbody></table></section>
+<h2><span class="n">3</span>Истории администратора курса</h2>
+<section class="story">
+<div class="story-head"><span class="id">US-8</span><span class="t">Загрузка модели курса</span>
+<span class="tags">Must · FR-2 · G-3</span></div>
+<p class="connextra"><span class="k">Как</span> администратор курса, <span class="k">я хочу</span> загрузить структуру курса из таблицы, <span class="k">чтобы</span> не создавать сотни элементов вручную.</p>
+<table class="gwt"><colgroup><col style="width:9%"><col style="width:30%"><col style="width:30%"><col style="width:31%"></colgroup>
+<thead><tr><th>Критерий</th><th>Дано</th><th>Когда</th><th>Тогда</th></tr></thead><tbody><tr><td class="id">AC-8.1</td><td>корректный CSV-файл модели курса</td><td>я загружаю его</td><td>все элементы и связи появляются в модели курса</td></tr><tr><td class="id">AC-8.2</td><td>в файле есть циклическая зависимость</td><td>я загружаю его</td><td>файл отклонён целиком с номером строки и перечнем элементов цикла</td></tr></tbody></table></section><section class="story">
+<div class="story-head"><span class="id">US-9</span><span class="t">AI-черновик структуры</span>
+<span class="tags">Should · FR-3, NFR-6 · G-3</span></div>
+<p class="connextra"><span class="k">Как</span> администратор курса, <span class="k">я хочу</span> получить черновик структуры курса по файлам лекций, <span class="k">чтобы</span> сократить время подготовки модели курса.</p>
+<table class="gwt"><colgroup><col style="width:9%"><col style="width:30%"><col style="width:30%"><col style="width:31%"></colgroup>
+<thead><tr><th>Критерий</th><th>Дано</th><th>Когда</th><th>Тогда</th></tr></thead><tbody><tr><td class="id">AC-9.1</td><td>я загрузил PDF лекции</td><td>обработка завершена</td><td>появился черновик «не опубликован», студенты его не видят</td></tr><tr><td class="id">AC-9.2</td><td>я проверил и исправил черновик</td><td>я нажимаю «Опубликовать»</td><td>элементы появляются на карте студентов</td></tr></tbody></table></section><section class="story">
+<div class="story-head"><span class="id">US-10</span><span class="t">Банк заданий</span>
+<span class="tags">Must · FR-4 · G-3</span></div>
+<p class="connextra"><span class="k">Как</span> администратор курса, <span class="k">я хочу</span> создавать задания и привязывать их к элементам курса, <span class="k">чтобы</span> диагностика проверяла все темы раздела.</p>
+<table class="gwt"><colgroup><col style="width:9%"><col style="width:30%"><col style="width:30%"><col style="width:31%"></colgroup>
+<thead><tr><th>Критерий</th><th>Дано</th><th>Когда</th><th>Тогда</th></tr></thead><tbody><tr><td class="id">AC-10.1</td><td>я создаю задание без привязки к элементу</td><td>я нажимаю «Сохранить»</td><td>сохранение отклонено с просьбой выбрать элемент</td></tr><tr><td class="id">AC-10.2</td><td>я создал задание по теме раздела</td><td>студент запускает диагностику раздела</td><td>задание входит в набор заданий диагностики</td></tr></tbody></table></section>
+</body></html>

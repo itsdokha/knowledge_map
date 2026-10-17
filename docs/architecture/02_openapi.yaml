@@ -1,0 +1,494 @@
+openapi: 3.0.3
+info:
+  title: Knowledge Map API
+  version: 1.0.0
+  description: |
+    Контракт основного сценария: студент отвечает на задание, видит результат
+    и обновлённую карту курса со следующим шагом (US-3, US-4, US-6).
+
+    Требования: FR-6 (проверка ответа), FR-7 (расчёт состояния), FR-8 (карта),
+    FR-9 (рекомендация), NFR-2 (работа при сбое LLM), NFR-4 (доступ только к своим данным),
+    NFR-6 (лимит LLM-запросов).
+
+    Общие решения:
+    - версия API в пути (/api/v1);
+    - POST /attempts идемпотентен по заголовку Idempotency-Key, повтор при сетевом
+      сбое не создаёт вторую попытку и не искажает расчёт состояния (FR-7);
+    - все ошибки возвращаются в одном формате Error.
+  contact:
+    name: Гоибов Дадоджон Абдуназарович
+servers:
+  - url: https://knowledge-map.example/api/v1
+    description: Пилот
+security:
+  - sessionCookie: []
+tags:
+  - name: attempts
+    description: Ответы на задания
+  - name: map
+    description: Карта курса и следующий шаг
+
+paths:
+  /attempts:
+    post:
+      tags: [attempts]
+      operationId: createAttempt
+      summary: Отправить ответ на задание
+      description: |
+        Ответы на задания с выбором варианта и числовые ответы проверяются сразу,
+        ответ 201 содержит результат и пересчитанные состояния элементов (FR-6, FR-7).
+
+        Развёрнутый ответ проверяет LLM асинхронно: ответ 202 со статусом pending,
+        результат запрашивается через GET /attempts/{attemptId} (FR-6, NFR-2).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttemptCreate'
+            examples:
+              numeric:
+                summary: Числовой ответ (TC-6.1)
+                value:
+                  taskId: 7c1f6a52-3d0e-4b8a-9a51-0e3f2f6c1a10
+                  answer:
+                    type: numeric
+                    value: 0.33
+              essay:
+                summary: Развёрнутый ответ
+                value:
+                  taskId: 1b9e0f3c-8a64-4c1e-bc0b-5d2e7a9f4e21
+                  answer:
+                    type: essay
+                    text: События A и B независимы, потому что P(AB) = P(A)P(B).
+      responses:
+        '201':
+          description: Ответ проверен сразу
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attempt'
+              example:
+                id: 5a0c2d1e-6f7b-4c3a-8e9d-1f2a3b4c5d6e
+                taskId: 7c1f6a52-3d0e-4b8a-9a51-0e3f2f6c1a10
+                status: checked
+                result: correct
+                explanation: null
+                referenceSolution: P = 1/3, ответ 0,33 входит в допуск 0,01.
+                updatedElements:
+                  - elementId: c0a8e7d2-1b3f-4e5a-9c6d-7e8f9a0b1c2d
+                    state: partially_mastered
+                createdAt: '2026-10-17T10:15:00Z'
+        '202':
+          description: Ответ принят и ждёт проверки LLM
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attempt'
+              example:
+                id: 9d8c7b6a-5f4e-4d3c-2b1a-0f9e8d7c6b5a
+                taskId: 1b9e0f3c-8a64-4c1e-bc0b-5d2e7a9f4e21
+                status: pending
+                result: null
+                explanation: null
+                referenceSolution: null
+                updatedElements: []
+                createdAt: '2026-10-17T10:16:00Z'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/IdempotencyConflict'
+        '429':
+          $ref: '#/components/responses/LlmLimitExceeded'
+
+  /attempts/{attemptId}:
+    get:
+      tags: [attempts]
+      operationId: getAttempt
+      summary: Получить статус и результат попытки
+      description: |
+        Web App опрашивает этот метод после ответа 202 раз в 2 секунды.
+        Если LLM недоступен, статус остаётся pending, а AI Worker повторяет
+        проверку не позднее чем через 10 минут (NFR-2). Студент видит только свои
+        попытки (NFR-4).
+      parameters:
+        - name: attemptId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Текущее состояние попытки
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attempt'
+              example:
+                id: 9d8c7b6a-5f4e-4d3c-2b1a-0f9e8d7c6b5a
+                taskId: 1b9e0f3c-8a64-4c1e-bc0b-5d2e7a9f4e21
+                status: checked
+                result: partial
+                explanation: Независимость определена верно, но не проверено условие P(B) > 0 для условной вероятности.
+                referenceSolution: A и B независимы, если P(AB) = P(A)P(B).
+                updatedElements:
+                  - elementId: 3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7
+                    state: weak
+                createdAt: '2026-10-17T10:16:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /courses/{courseId}/map:
+    get:
+      tags: [map]
+      operationId: getCourseMap
+      summary: Получить карту курса с состояниями и следующим шагом
+      description: |
+        Возвращает опубликованные элементы курса, зависимости между ними,
+        состояние каждого элемента для текущего студента (FR-7, FR-8)
+        и рекомендацию следующего шага с причиной (FR-9).
+        Ответ собирается без обращения к LLM, p95 не более 500 мс (NFR-1).
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: sectionId
+          in: query
+          required: false
+          description: Показать только один раздел курса
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Карта курса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseMap'
+              example:
+                courseId: 0f1e2d3c-4b5a-4968-8776-655443322110
+                elements:
+                  - id: a1a1a1a1-0000-4000-8000-000000000001
+                    type: topic
+                    title: Классическое определение вероятности
+                    parentId: null
+                    state: mastered
+                  - id: a1a1a1a1-0000-4000-8000-000000000002
+                    type: topic
+                    title: Условная вероятность
+                    parentId: null
+                    state: weak
+                dependencies:
+                  - elementId: a1a1a1a1-0000-4000-8000-000000000002
+                    prerequisiteId: a1a1a1a1-0000-4000-8000-000000000001
+                nextStep:
+                  elementId: a1a1a1a1-0000-4000-8000-000000000002
+                  reason: Слабое место, все пререквизиты освоены
+                  taskId: 1b9e0f3c-8a64-4c1e-bc0b-5d2e7a9f4e21
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: km_session
+      description: HttpOnly-cookie сессии, выдаётся при входе (FR-1)
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        UUID, который клиент генерирует на каждую отправку ответа. Повтор с тем же
+        ключом и тем же телом возвращает ранее созданную попытку.
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    AttemptCreate:
+      type: object
+      required: [taskId, answer]
+      properties:
+        taskId:
+          type: string
+          format: uuid
+        answer:
+          oneOf:
+            - $ref: '#/components/schemas/ChoiceAnswer'
+            - $ref: '#/components/schemas/NumericAnswer'
+            - $ref: '#/components/schemas/EssayAnswer'
+          discriminator:
+            propertyName: type
+            mapping:
+              choice: '#/components/schemas/ChoiceAnswer'
+              numeric: '#/components/schemas/NumericAnswer'
+              essay: '#/components/schemas/EssayAnswer'
+
+    ChoiceAnswer:
+      type: object
+      required: [type, optionId]
+      properties:
+        type:
+          type: string
+          enum: [choice]
+        optionId:
+          type: string
+
+    NumericAnswer:
+      type: object
+      required: [type, value]
+      properties:
+        type:
+          type: string
+          enum: [numeric]
+        value:
+          type: number
+
+    EssayAnswer:
+      type: object
+      required: [type, text]
+      properties:
+        type:
+          type: string
+          enum: [essay]
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Не более 1000 символов (FR-4)
+
+    Attempt:
+      type: object
+      required: [id, taskId, status, result, updatedElements, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        taskId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [checked, pending]
+          description: pending означает «на проверке» (NFR-2)
+        result:
+          type: string
+          enum: [correct, partial, incorrect]
+          nullable: true
+          description: Пусто, пока status = pending
+        explanation:
+          type: string
+          nullable: true
+          description: Пояснение LLM для развёрнутого ответа
+        referenceSolution:
+          type: string
+          nullable: true
+        updatedElements:
+          type: array
+          description: Элементы задания с пересчитанным состоянием (FR-7)
+          items:
+            $ref: '#/components/schemas/ElementState'
+        createdAt:
+          type: string
+          format: date-time
+
+    ElementState:
+      type: object
+      required: [elementId, state]
+      properties:
+        elementId:
+          type: string
+          format: uuid
+        state:
+          $ref: '#/components/schemas/State'
+
+    State:
+      type: string
+      enum: [not_studied, partially_mastered, mastered, weak]
+      description: Четыре состояния элемента (FR-7)
+
+    MapElement:
+      type: object
+      required: [id, type, title, parentId, state]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [section, topic, concept, knowledge, ability, skill]
+        title:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+          nullable: true
+        state:
+          $ref: '#/components/schemas/State'
+
+    Dependency:
+      type: object
+      required: [elementId, prerequisiteId]
+      properties:
+        elementId:
+          type: string
+          format: uuid
+        prerequisiteId:
+          type: string
+          format: uuid
+
+    NextStep:
+      type: object
+      required: [elementId, reason, taskId]
+      properties:
+        elementId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          description: Текст причины рекомендации (FR-9)
+        taskId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Задание, которое открывает кнопка «Начать»
+
+    CourseMap:
+      type: object
+      required: [courseId, elements, dependencies, nextStep]
+      properties:
+        courseId:
+          type: string
+          format: uuid
+        elements:
+          type: array
+          maxItems: 300
+          items:
+            $ref: '#/components/schemas/MapElement'
+        dependencies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dependency'
+        nextStep:
+          allOf:
+            - $ref: '#/components/schemas/NextStep'
+          nullable: true
+          description: Пусто, если весь курс освоен
+
+    Error:
+      type: object
+      description: Единый формат всех ошибок API
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Машиночитаемый код ошибки
+          enum:
+            - VALIDATION_ERROR
+            - UNAUTHORIZED
+            - FORBIDDEN
+            - NOT_FOUND
+            - IDEMPOTENCY_CONFLICT
+            - LLM_DAILY_LIMIT
+        message:
+          type: string
+          description: Сообщение для пользователя на русском языке (NFR-5)
+        details:
+          type: array
+          items:
+            type: object
+            required: [field, issue]
+            properties:
+              field:
+                type: string
+              issue:
+                type: string
+        requestId:
+          type: string
+          description: Идентификатор запроса для поиска в журналах
+
+  responses:
+    ValidationError:
+      description: Тело запроса не соответствует схеме
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: VALIDATION_ERROR
+            message: Ответ длиннее 1000 символов
+            details:
+              - field: answer.text
+                issue: maxLength 1000
+            requestId: req-01HF3K9
+    Unauthorized:
+      description: Пользователь не вошёл в систему
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: UNAUTHORIZED
+            message: Войдите в систему
+    Forbidden:
+      description: Попытка получить данные другого студента (NFR-4)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: FORBIDDEN
+            message: Нет доступа к этим данным
+    NotFound:
+      description: Задание, попытка или курс не найдены
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: NOT_FOUND
+            message: Задание не найдено
+    IdempotencyConflict:
+      description: Idempotency-Key уже использован с другим телом запроса
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: IDEMPOTENCY_CONFLICT
+            message: Этот ключ уже использован для другого ответа
+    LlmLimitExceeded:
+      description: Превышен дневной лимит 50 LLM-запросов (NFR-6)
+      headers:
+        Retry-After:
+          description: Секунд до сброса лимита
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: LLM_DAILY_LIMIT
+            message: Дневной лимит AI-проверок исчерпан, попробуйте завтра
