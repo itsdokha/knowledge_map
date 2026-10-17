@@ -1,4 +1,4 @@
-"""Модуль tasks: задания, проверка ответа (FR-6), попытки и диагностика по разделу (FR-5)."""
+"""Задания, попытки, диагностика"""
 
 import random
 from typing import Literal, Union
@@ -45,7 +45,7 @@ class DiagnosticCreate(BaseModel):
 
 
 def task_out(task: Task) -> dict:
-    """Задание для студента, без ключа ответа."""
+    """Задание без ответа"""
     out = {"id": task.id, "type": task.type, "text": task.body["text"]}
     if task.type == "choice":
         out["options"] = task.body["options"]
@@ -55,7 +55,7 @@ def task_out(task: Task) -> dict:
 
 
 def check_answer(task: Task, answer: BaseModel) -> str:
-    """Автоматическая проверка: выбор по ключу, число с допуском (FR-6)."""
+    """Автопроверка (FR-6)"""
     if task.type == "choice":
         return "correct" if answer.optionId == task.answer_key["correct"] else "incorrect"
     if task.type == "numeric":
@@ -130,7 +130,7 @@ def get_attempt(attempt_id: str, user: User = Depends(current_user), db: Session
 
 
 def build_diagnostic(topic_tasks: dict[str, list[str]], rng: random.Random) -> list[str]:
-    """Не менее одного задания по каждой теме, всего 10–15, если заданий хватает (FR-5)."""
+    """Набор заданий диагностики (FR-5)"""
     chosen: list[str] = []
     for tasks in topic_tasks.values():
         free = [t for t in tasks if t not in chosen]

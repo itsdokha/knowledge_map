@@ -1,4 +1,4 @@
-"""Таблицы базы данных. Схема описана в docs/architecture/03_data-model.md."""
+"""Модели БД"""
 
 import uuid
 from datetime import datetime, timezone

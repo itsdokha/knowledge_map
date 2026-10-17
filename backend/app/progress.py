@@ -1,4 +1,4 @@
-"""Модуль progress: расчёт состояния элемента по последним попыткам (FR-7)."""
+"""Состояние элемента (FR-7)"""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -15,10 +15,7 @@ def _num(value: float) -> str:
 
 
 def compute_state(scores: list[float]) -> tuple[str, float | None, str]:
-    """Возвращает (состояние, доля верных, текст правила).
-
-    scores: баллы попыток от новых к старым; учитываются последние 5.
-    """
+    """Состояние по последним 5 баллам"""
     used = scores[:WINDOW]
     count = len(used)
     if count == 0:
@@ -52,7 +49,7 @@ def recent_attempts(db: Session, user_id: str, element_id: str, limit: int = WIN
 
 
 def recalc(db: Session, user_id: str, element_ids: list[str]) -> list[ElementState]:
-    """Пересчитывает и сохраняет состояния элементов в текущей транзакции."""
+    """Пересчёт состояний после попытки"""
     updated = []
     for element_id in element_ids:
         attempts = recent_attempts(db, user_id, element_id)

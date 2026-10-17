@@ -17,7 +17,7 @@ export default function TaskView({ task, nextLabel = "Дальше", onNext, chi
   const [attempt, setAttempt] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  // Один ключ на задание: повторная отправка после сбоя сети не создаст вторую попытку.
+  // ключ идемпотентности
   const idempotencyKey = useMemo(() => crypto.randomUUID(), [task.id]);
 
   useEffect(() => {

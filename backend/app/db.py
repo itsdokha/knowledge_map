@@ -4,7 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-# На пилоте используется PostgreSQL (ADR-002), для локального запуска и тестов хватает SQLite.
+# локально SQLite, на сервере PostgreSQL
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./knowledge_map.db")
 
 if DATABASE_URL == "sqlite://":

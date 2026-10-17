@@ -1,4 +1,4 @@
-"""Модуль recommendations: выбор следующего шага (FR-9)."""
+"""Следующий шаг (FR-9)"""
 
 from collections import defaultdict
 from dataclasses import dataclass
@@ -26,19 +26,14 @@ STATE_PHRASE = {
 
 
 def recommend(nodes: list[Node], dependencies: list[tuple[str, str]], states: dict[str, str]) -> dict | None:
-    """Возвращает {"elementId", "reason"} или None, если всё освоено.
-
-    nodes: элементы, по которым есть задания, в порядке курса;
-    dependencies: пары (элемент, пререквизит);
-    states: состояние элемента, отсутствие ключа означает «не изучено».
-    """
+    """Рекомендация или None, если всё освоено"""
     ids = {node.id for node in nodes}
     order = {node.id: i for i, node in enumerate(nodes)}
     titles = {node.id: node.title for node in nodes}
     prerequisites: dict[str, list[str]] = defaultdict(list)
     dependents: dict[str, set[str]] = defaultdict(set)
     for element_id, prerequisite_id in dependencies:
-        # Пререквизит без заданий нельзя освоить, поэтому он не блокирует рекомендацию.
+        # пререквизит без заданий не учитываем
         if element_id in ids and prerequisite_id in ids:
             prerequisites[element_id].append(prerequisite_id)
             dependents[prerequisite_id].add(element_id)

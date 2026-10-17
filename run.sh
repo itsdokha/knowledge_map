@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Запуск MVP локально: API на :8000, веб-приложение на http://localhost:3000
+# запуск: API :8000, сайт :3000
 set -e
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 

@@ -1,4 +1,4 @@
-"""Модуль course: модель курса, её загрузка (FR-2), карта и карточка элемента (FR-8)."""
+"""Модель курса, карта, карточка"""
 
 import csv
 import io
@@ -39,10 +39,10 @@ class ElementRow:
     prerequisites: list[str] = field(default_factory=list)
 
 
-# ---------- разбор и проверка файла модели курса ----------
+# загрузка курса
 
 def parse_elements_csv(text: str) -> list[ElementRow]:
-    """CSV с колонками id, type, title, description, parent, prerequisites (через «;»)."""
+    """Элементы из CSV"""
     reader = csv.DictReader(io.StringIO(text))
     rows = []
     for i, rec in enumerate(reader, start=2):
@@ -63,10 +63,10 @@ def parse_elements_json(items: list[dict]) -> list[ElementRow]:
 
 
 def find_cycle(rows: list[ElementRow]) -> tuple[int, list[str]] | None:
-    """Поиск в глубину по зависимостям; возвращает (строка, элементы цикла) или None."""
+    """Поиск цикла (DFS)"""
     graph = {r.code: r.prerequisites for r in rows}
     row_of = {r.code: r.row for r in rows}
-    color = {code: 0 for code in graph}  # 0 не посещён, 1 в стеке, 2 обработан
+    color = {code: 0 for code in graph}  # 0 новый, 1 в стеке, 2 готов
     stack: list[str] = []
 
     def visit(code: str) -> list[str] | None:
@@ -136,7 +136,7 @@ def validate_tasks(tasks: list[dict], codes: set[str]) -> None:
 
 
 def import_course(db: Session, data: dict) -> Course:
-    """Создаёт курс одной транзакцией; при любой ошибке модель в базе не меняется."""
+    """Импорт курса одной транзакцией"""
     rows = parse_elements_json(data.get("elements", []))
     validate_elements(rows)
     tasks = data.get("tasks", [])
@@ -180,7 +180,7 @@ def import_course(db: Session, data: dict) -> Course:
     return course
 
 
-# ---------- чтение модели курса ----------
+# чтение курса
 
 def course_elements(db: Session, course_id: str) -> list[CourseElement]:
     return list(db.scalars(
@@ -217,7 +217,7 @@ def elements_with_tasks(db: Session, element_ids: list[str]) -> set[str]:
 
 
 def pick_task(db: Session, user_id: str, element_id: str) -> Task | None:
-    """Задание по элементу, которое студент решал реже и давнее всего."""
+    """Задание, которое решали реже всего"""
     tasks = list(db.scalars(
         select(Task).join(TaskElement, TaskElement.task_id == Task.id)
         .where(TaskElement.element_id == element_id).order_by(Task.position)

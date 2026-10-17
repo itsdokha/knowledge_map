@@ -1,4 +1,4 @@
-"""Юнит-тесты правил: TC-6.1, TC-7.1, TC-9.1, TC-9.2, TC-2.2, TC-5.1."""
+"""Юнит-тесты правил"""
 
 import random
 from types import SimpleNamespace

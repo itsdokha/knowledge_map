@@ -1,4 +1,4 @@
-// Состояния различимы без цвета: у каждого свой значок (NFR-5).
+// цвет + значок (NFR-5)
 export const STATES = {
   mastered: { label: "Освоено", icon: "✓", color: "var(--mastered)" },
   partially_mastered: { label: "Частично освоено", icon: "½", color: "var(--partial)" },

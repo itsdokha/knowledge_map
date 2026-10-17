@@ -1,4 +1,4 @@
-"""Единый формат ошибок API: {code, message, details, requestId}."""
+"""Единый формат ошибок"""
 
 import uuid
 
