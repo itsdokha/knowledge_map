@@ -106,12 +106,23 @@ def create_attempt(
     if body.answer.type != task.type:
         if body.answer.type == "essay":
             raise ApiError(400, "VALIDATION_ERROR", "Развёрнутые ответы с AI-проверкой появятся в следующей итерации")
-        raise ApiError(400, "VALIDATION_ERROR", "Тип ответа не совпадает с типом задания",
-                       [{"field": "answer.type", "issue": f"expected {task.type}"}])
+        raise ApiError(
+            400,
+            "VALIDATION_ERROR",
+            "Тип ответа не совпадает с типом задания",
+            [{"field": "answer.type", "issue": f"expected {task.type}"}],
+        )
 
     result = check_answer(task, body.answer)
-    attempt = Attempt(user_id=user.id, task_id=task.id, answer=answer, status="checked", result=result,
-                      score=progress.SCORES[result], idempotency_key=idempotency_key)
+    attempt = Attempt(
+        user_id=user.id,
+        task_id=task.id,
+        answer=answer,
+        status="checked",
+        result=result,
+        score=progress.SCORES[result],
+        idempotency_key=idempotency_key,
+    )
     db.add(attempt)
     db.flush()
     updated = progress.recalc(db, user.id, task_element_ids(db, task.id))
@@ -154,10 +165,16 @@ def start_diagnostic(body: DiagnosticCreate, user: User = Depends(current_user),
     topic_tasks: dict[str, list[str]] = {}
     for topic in (e for e in inner if e.type == "topic"):
         ids = [topic.id] + [e.id for e in descendants(elements, topic.id)]
-        topic_tasks[topic.id] = list(dict.fromkeys(db.scalars(
-            select(TaskElement.task_id).join(Task, Task.id == TaskElement.task_id)
-            .where(TaskElement.element_id.in_(ids)).order_by(Task.position)
-        )))
+        topic_tasks[topic.id] = list(
+            dict.fromkeys(
+                db.scalars(
+                    select(TaskElement.task_id)
+                    .join(Task, Task.id == TaskElement.task_id)
+                    .where(TaskElement.element_id.in_(ids))
+                    .order_by(Task.position)
+                )
+            )
+        )
     task_ids = build_diagnostic(topic_tasks, random.Random())
     if not task_ids:
         raise ApiError(404, "NOT_FOUND", "В разделе пока нет заданий")
@@ -188,7 +205,9 @@ def finish_diagnostic(diagnostic_id: str, user: User = Depends(current_user), db
 
 
 @router.get("/elements/{element_id}/task")
-def element_task(element_id: str, source: str | None = None, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def element_task(
+    element_id: str, source: str | None = None, user: User = Depends(current_user), db: Session = Depends(get_db)
+):
     element = db.get(CourseElement, element_id)
     if not element or element.status != "published":
         raise ApiError(404, "NOT_FOUND", "Элемент не найден")

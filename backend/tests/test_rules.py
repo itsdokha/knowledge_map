@@ -17,15 +17,18 @@ def test_tc_6_1_numeric_tolerance():
     assert check_answer(task, SimpleNamespace(value=0.3)) == "incorrect"
 
 
-@pytest.mark.parametrize("scores, expected", [
-    ([], "not_studied"),
-    ([1], "partially_mastered"),
-    ([1, 1, 1], "mastered"),
-    ([1, 1, 0], "partially_mastered"),
-    ([0, 0], "weak"),
-    ([0.5, 0, 1, 0, 0], "weak"),
-    ([1, 1, 1, 1, 0], "mastered"),
-])
+@pytest.mark.parametrize(
+    "scores, expected",
+    [
+        ([], "not_studied"),
+        ([1], "partially_mastered"),
+        ([1, 1, 1], "mastered"),
+        ([1, 1, 0], "partially_mastered"),
+        ([0, 0], "weak"),
+        ([0.5, 0, 1, 0, 0], "weak"),
+        ([1, 1, 1, 1, 0], "mastered"),
+    ],
+)
 def test_tc_7_1_state_rules(scores, expected):
     assert compute_state(scores)[0] == expected
 
@@ -58,10 +61,7 @@ def test_recommendation_none_when_all_mastered():
 
 def test_tc_2_2_cycle_rejected_with_row_and_elements():
     rows = parse_elements_csv(
-        "id,type,title,description,parent,prerequisites\n"
-        "A,topic,A,,,B\n"
-        "B,topic,B,,,C\n"
-        "C,topic,C,,,A\n"
+        "id,type,title,description,parent,prerequisites\nA,topic,A,,,B\nB,topic,B,,,C\nC,topic,C,,,A\n"
     )
     with pytest.raises(CourseModelError) as exc:
         validate_elements(rows)

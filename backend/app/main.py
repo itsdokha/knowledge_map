@@ -43,3 +43,8 @@ for module in (auth, course, tasks):
 @app.get("/api/v1/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/health")
+def health_root():
+    return {"status": "ok"}
