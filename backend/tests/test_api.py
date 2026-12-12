@@ -11,6 +11,12 @@ from conftest import register
 API = "/api/v1"
 
 
+def test_health(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
 def first_course(client):
     return client.get(f"{API}/courses").json()[0]["id"]
 
@@ -19,12 +25,19 @@ def answer(client, task, correct=True, key=None):
     with SessionLocal() as db:
         full = db.get(Task, task["id"])
     if full.type == "choice":
-        option = full.answer_key["correct"] if correct else next(o["id"] for o in task["options"] if o["id"] != full.answer_key["correct"])
+        option = (
+            full.answer_key["correct"]
+            if correct
+            else next(o["id"] for o in task["options"] if o["id"] != full.answer_key["correct"])
+        )
         body = {"type": "choice", "optionId": option}
     else:
         body = {"type": "numeric", "value": full.answer_key["value"] if correct else full.answer_key["value"] + 100}
-    return client.post(f"{API}/attempts", json={"taskId": task["id"], "answer": body},
-                       headers={"Idempotency-Key": key or str(uuid.uuid4())})
+    return client.post(
+        f"{API}/attempts",
+        json={"taskId": task["id"], "answer": body},
+        headers={"Idempotency-Key": key or str(uuid.uuid4())},
+    )
 
 
 def test_tc_1_1_and_1_2_register_login(client):
@@ -96,8 +109,11 @@ def test_tc_n4_1_student_cannot_read_other_data(client):
 
 def test_tc_4_1_task_without_element_rejected(client):
     client.post(f"{API}/auth/login", json={"email": "admin@km.test", "password": "admin-pass"})
-    bad = {"title": "X", "elements": [{"id": "A", "type": "topic", "title": "A"}],
-           "tasks": [{"id": "t", "type": "numeric", "text": "?", "answer": 1, "elements": []}]}
+    bad = {
+        "title": "X",
+        "elements": [{"id": "A", "type": "topic", "title": "A"}],
+        "tasks": [{"id": "t", "type": "numeric", "text": "?", "answer": 1, "elements": []}],
+    }
     r = client.post(f"{API}/admin/courses/import", json=bad)
     assert r.status_code == 400 and r.json()["code"] == "VALIDATION_ERROR"
 

@@ -59,7 +59,9 @@ class Credentials(BaseModel):
 def _start_session(db: Session, user: User, response: Response) -> None:
     token = secrets.token_hex(32)
     db.add(UserSession(token=token, user_id=user.id))
-    response.set_cookie(COOKIE_NAME, token, httponly=True, samesite="lax", secure=COOKIE_SECURE, max_age=60 * 60 * 24 * 30)
+    response.set_cookie(
+        COOKIE_NAME, token, httponly=True, samesite="lax", secure=COOKIE_SECURE, max_age=60 * 60 * 24 * 30
+    )
 
 
 def _user_out(user: User) -> dict:
@@ -72,7 +74,12 @@ def register(body: Credentials, response: Response, db: Session = Depends(get_db
     if not EMAIL_RE.match(email):
         raise ApiError(400, "VALIDATION_ERROR", "Введите корректный email", [{"field": "email", "issue": "format"}])
     if len(body.password) < 6:
-        raise ApiError(400, "VALIDATION_ERROR", "Пароль должен быть не короче 6 символов", [{"field": "password", "issue": "minLength 6"}])
+        raise ApiError(
+            400,
+            "VALIDATION_ERROR",
+            "Пароль должен быть не короче 6 символов",
+            [{"field": "password", "issue": "minLength 6"}],
+        )
     if db.scalar(select(User).where(User.email == email)):
         raise ApiError(409, "EMAIL_TAKEN", "Пользователь с таким email уже зарегистрирован")
     user = User(email=email, password_hash=hash_password(body.password), role="student")

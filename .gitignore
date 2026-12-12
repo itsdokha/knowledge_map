@@ -15,3 +15,5 @@ knowledge_map_onepager.pdf
 node_modules/
 .next/
 *.db
+.coverage
+test-results/

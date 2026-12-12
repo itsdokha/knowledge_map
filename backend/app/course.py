@@ -41,23 +41,38 @@ class ElementRow:
 
 # загрузка курса
 
+
 def parse_elements_csv(text: str) -> list[ElementRow]:
     """Элементы из CSV"""
     reader = csv.DictReader(io.StringIO(text))
     rows = []
     for i, rec in enumerate(reader, start=2):
         prereq = [p.strip() for p in (rec.get("prerequisites") or "").split(";") if p.strip()]
-        rows.append(ElementRow(i, (rec.get("id") or "").strip(), (rec.get("type") or "").strip(),
-                               (rec.get("title") or "").strip(), (rec.get("description") or "").strip(),
-                               (rec.get("parent") or "").strip() or None, prereq))
+        rows.append(
+            ElementRow(
+                i,
+                (rec.get("id") or "").strip(),
+                (rec.get("type") or "").strip(),
+                (rec.get("title") or "").strip(),
+                (rec.get("description") or "").strip(),
+                (rec.get("parent") or "").strip() or None,
+                prereq,
+            )
+        )
     return rows
 
 
 def parse_elements_json(items: list[dict]) -> list[ElementRow]:
     return [
-        ElementRow(i, str(item.get("id", "")).strip(), str(item.get("type", "")).strip(),
-                   str(item.get("title", "")).strip(), str(item.get("description", "")).strip(),
-                   item.get("parent") or None, list(item.get("prerequisites") or []))
+        ElementRow(
+            i,
+            str(item.get("id", "")).strip(),
+            str(item.get("type", "")).strip(),
+            str(item.get("title", "")).strip(),
+            str(item.get("description", "")).strip(),
+            item.get("parent") or None,
+            list(item.get("prerequisites") or []),
+        )
         for i, item in enumerate(items, start=1)
     ]
 
@@ -74,7 +89,7 @@ def find_cycle(rows: list[ElementRow]) -> tuple[int, list[str]] | None:
         stack.append(code)
         for nxt in graph[code]:
             if color[nxt] == 1:
-                return stack[stack.index(nxt):]
+                return stack[stack.index(nxt) :]
             if color[nxt] == 0:
                 found = visit(nxt)
                 if found:
@@ -112,9 +127,7 @@ def validate_elements(rows: list[ElementRow]) -> None:
     cycle = find_cycle(rows)
     if cycle:
         row, codes = cycle
-        raise CourseModelError(
-            f"Строка {row}: циклическая зависимость между элементами {', '.join(codes)}", row, codes
-        )
+        raise CourseModelError(f"Строка {row}: циклическая зависимость между элементами {', '.join(codes)}", row, codes)
 
 
 def validate_tasks(tasks: list[dict], codes: set[str]) -> None:
@@ -148,8 +161,9 @@ def import_course(db: Session, data: dict) -> Course:
         db.flush()
         by_code: dict[str, CourseElement] = {}
         for pos, r in enumerate(rows):
-            el = CourseElement(course_id=course.id, code=r.code, type=r.type, title=r.title,
-                               description=r.description, position=pos)
+            el = CourseElement(
+                course_id=course.id, code=r.code, type=r.type, title=r.title, description=r.description, position=pos
+            )
             db.add(el)
             by_code[r.code] = el
         db.flush()
@@ -167,8 +181,15 @@ def import_course(db: Session, data: dict) -> Course:
                 key = {"value": t["answer"], "tolerance": t.get("tolerance", 0)}
                 if t.get("hint"):
                     body["hint"] = t["hint"]
-            task = Task(course_id=course.id, code=str(t.get("id", pos)), type=t["type"], body=body,
-                        answer_key=key, reference_solution=t.get("solution", ""), position=pos)
+            task = Task(
+                course_id=course.id,
+                code=str(t.get("id", pos)),
+                type=t["type"],
+                body=body,
+                answer_key=key,
+                reference_solution=t.get("solution", ""),
+                position=pos,
+            )
             db.add(task)
             db.flush()
             for code in t["elements"]:
@@ -182,12 +203,15 @@ def import_course(db: Session, data: dict) -> Course:
 
 # чтение курса
 
+
 def course_elements(db: Session, course_id: str) -> list[CourseElement]:
-    return list(db.scalars(
-        select(CourseElement)
-        .where(CourseElement.course_id == course_id, CourseElement.status == "published")
-        .order_by(CourseElement.position)
-    ))
+    return list(
+        db.scalars(
+            select(CourseElement)
+            .where(CourseElement.course_id == course_id, CourseElement.status == "published")
+            .order_by(CourseElement.position)
+        )
+    )
 
 
 def descendants(elements: list[CourseElement], root_id: str) -> list[CourseElement]:
@@ -206,7 +230,9 @@ def descendants(elements: list[CourseElement], root_id: str) -> list[CourseEleme
 def course_dependencies(db: Session, element_ids: list[str]) -> list[tuple[str, str]]:
     if not element_ids:
         return []
-    rows = db.execute(select(Dependency.element_id, Dependency.prerequisite_id).where(Dependency.element_id.in_(element_ids)))
+    rows = db.execute(
+        select(Dependency.element_id, Dependency.prerequisite_id).where(Dependency.element_id.in_(element_ids))
+    )
     return [(a, b) for a, b in rows]
 
 
@@ -218,15 +244,19 @@ def elements_with_tasks(db: Session, element_ids: list[str]) -> set[str]:
 
 def pick_task(db: Session, user_id: str, element_id: str) -> Task | None:
     """Задание, которое решали реже всего"""
-    tasks = list(db.scalars(
-        select(Task).join(TaskElement, TaskElement.task_id == Task.id)
-        .where(TaskElement.element_id == element_id).order_by(Task.position)
-    ))
+    tasks = list(
+        db.scalars(
+            select(Task)
+            .join(TaskElement, TaskElement.task_id == Task.id)
+            .where(TaskElement.element_id == element_id)
+            .order_by(Task.position)
+        )
+    )
     if not tasks:
         return None
-    attempts = list(db.scalars(
-        select(Attempt).where(Attempt.user_id == user_id, Attempt.task_id.in_([t.id for t in tasks]))
-    ))
+    attempts = list(
+        db.scalars(select(Attempt).where(Attempt.user_id == user_id, Attempt.task_id.in_([t.id for t in tasks])))
+    )
 
     count: dict[str, int] = {}
     last: dict[str, float] = {}
@@ -257,20 +287,24 @@ def list_sections(course_id: str, user: User = Depends(current_user), db: Sessio
         inner = descendants(elements, section.id)
         states = progress.states_for(db, user.id, [e.id for e in inner])
         learnable = elements_with_tasks(db, [e.id for e in inner])
-        result.append({
-            "id": section.id,
-            "title": section.title,
-            "description": section.description,
-            "topics": sum(1 for e in inner if e.type == "topic"),
-            "mastered": sum(1 for i in learnable if states.get(i) and states[i].state == "mastered"),
-            "total": len(learnable),
-            "studied": any(s.attempts_used > 0 for s in states.values()),
-        })
+        result.append(
+            {
+                "id": section.id,
+                "title": section.title,
+                "description": section.description,
+                "topics": sum(1 for e in inner if e.type == "topic"),
+                "mastered": sum(1 for i in learnable if states.get(i) and states[i].state == "mastered"),
+                "total": len(learnable),
+                "studied": any(s.attempts_used > 0 for s in states.values()),
+            }
+        )
     return result
 
 
 @router.get("/courses/{course_id}/map")
-def course_map(course_id: str, sectionId: str | None = None, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def course_map(
+    course_id: str, sectionId: str | None = None, user: User = Depends(current_user), db: Session = Depends(get_db)
+):
     get_course_or_404(db, course_id)
     elements = course_elements(db, course_id)
     if sectionId:
@@ -319,7 +353,9 @@ def element_card(element_id: str, user: User = Depends(current_user), db: Sessio
         raise ApiError(404, "NOT_FOUND", "Элемент не найден")
     prereq_ids = list(db.scalars(select(Dependency.prerequisite_id).where(Dependency.element_id == el.id)))
     dependent_ids = list(db.scalars(select(Dependency.element_id).where(Dependency.prerequisite_id == el.id)))
-    related = {e.id: e for e in db.scalars(select(CourseElement).where(CourseElement.id.in_(prereq_ids + dependent_ids)))}
+    related = {
+        e.id: e for e in db.scalars(select(CourseElement).where(CourseElement.id.in_(prereq_ids + dependent_ids)))
+    }
     states = progress.states_for(db, user.id, [el.id] + prereq_ids + dependent_ids)
     own = states.get(el.id)
     attempts = progress.recent_attempts(db, user.id, el.id)
@@ -328,9 +364,14 @@ def element_card(element_id: str, user: User = Depends(current_user), db: Sessio
 
     def short(ids: list[str]) -> list[dict]:
         return [
-            {"id": i, "title": related[i].title, "type": related[i].type,
-             "state": states[i].state if i in states else "not_studied"}
-            for i in ids if i in related
+            {
+                "id": i,
+                "title": related[i].title,
+                "type": related[i].type,
+                "state": states[i].state if i in states else "not_studied",
+            }
+            for i in ids
+            if i in related
         ]
 
     return {
@@ -342,8 +383,12 @@ def element_card(element_id: str, user: User = Depends(current_user), db: Sessio
         "state": own.state if own else "not_studied",
         "rule": own.rule if own else "Попыток пока нет",
         "attempts": [
-            {"id": a.id, "result": a.result, "createdAt": a.created_at.isoformat(),
-             "task": task_codes[a.task_id].body["text"][:90] if a.task_id in task_codes else ""}
+            {
+                "id": a.id,
+                "result": a.result,
+                "createdAt": a.created_at.isoformat(),
+                "task": task_codes[a.task_id].body["text"][:90] if a.task_id in task_codes else "",
+            }
             for a in attempts
         ],
         "prerequisites": short(prereq_ids),
