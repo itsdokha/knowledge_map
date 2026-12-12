@@ -1,5 +1,7 @@
 # Knowledge Map
 
+[![CI/CD](https://github.com/itsdokha/knowledge_map/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/itsdokha/knowledge_map/actions/workflows/ci.yml)
+
 Платформа для визуализации и персонализации обучения по университетским курсам. Интерактивная карта курса показывает студенту, что он уже освоил, где у него пробелы и что изучать дальше. Первый пилот проходит на курсе «Теория вероятностей».
 
 Автор: Гоибов Дадоджон Абдуназарович. Курс «Промышленная разработка (Часть 2)», 2026.
@@ -21,7 +23,9 @@
 Тесты бэкенда:
 
 ```bash
-cd backend && .venv/bin/python -m pytest
+cd backend
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m pytest
 ```
 
 ### Что входит в первую итерацию
@@ -48,6 +52,19 @@ backend/    FastAPI, модульный монолит: auth, course, tasks, pro
 frontend/   Next.js, React Flow: вход, разделы, диагностика, карта, практика
 docs/       документы проекта и архитектура
 ```
+
+## CI/CD
+
+Workflow [CI/CD](.github/workflows/ci.yml) запускается для каждого pull request и при push в `main`:
+
+1. `lint` проверяет Python-код командами `ruff check` и `ruff format --check`.
+2. `test` запускает pytest с покрытием. JUnit XML и coverage XML доступны на странице запуска в разделе **Artifacts** как `backend-test-reports`, даже если тесты завершились ошибкой.
+3. `frontend` устанавливает зависимости через `npm ci` и запускает `npm run build`. В `frontend/package.json` пока нет отдельных команд lint или test.
+4. `build-image` после `lint` и `test` собирает Docker-образ бэкенда. Для pull request он только проверяет сборку; для `main` публикует образ с тегом из первых семи символов SHA коммита в [GitHub Packages](https://github.com/itsdokha/knowledge_map/pkgs/container/knowledge_map) (`ghcr.io/itsdokha/knowledge_map:<sha>`).
+5. `deploy-staging` только для `main` запускает опубликованный образ во временном контейнере на GitHub Actions runner и с повторными попытками проверяет `GET /health`. Контейнер удаляется после проверки; это проверка развёртывания, а не постоянно работающий сервер.
+6. `release-production` только для `main` после успешной проверки staging помечает тот же образ тегом `stable`. Джоб привязан к environment `production` и ждёт ручного подтверждения, если оно настроено в репозитории.
+
+Перед первым выпуском включите GitHub Actions в репозитории, если они отключены. В **Settings → Environments** создайте `production` и добавьте **Required reviewers**: это обязательная настройка для ручного подтверждения, сам workflow не может её установить. После успешного staging откройте запуск workflow в **Actions**, нажмите **Review deployments** и подтвердите `production`. Проверьте в настройках репозитория и пакета, что `GITHUB_TOKEN` имеет доступ к публикации и чтению образа в GHCR. Дополнительные секреты не нужны.
 
 ## Документы
 
