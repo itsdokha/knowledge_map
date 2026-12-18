@@ -25,6 +25,9 @@ export default function Header() {
         <nav className="topnav">
           <Link href="/sections" className={pathname.startsWith("/sections") ? "active" : ""}>Разделы</Link>
           <Link href="/map" className={pathname.startsWith("/map") ? "active" : ""}>Карта</Link>
+          {user.role === "admin" && (
+            <Link href="/admin" className={pathname.startsWith("/admin") ? "active" : ""}>Администрирование</Link>
+          )}
           <span className="topnav-user">{user.email}</span>
           <button className="link-button" onClick={logout}>Выйти</button>
         </nav>

@@ -71,6 +71,12 @@ input {
   border: 1px solid var(--line); border-radius: 8px; background: #fff;
 }
 input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+select, textarea {
+  font: inherit; width: 100%; padding: 10px 12px; margin-top: 6px;
+  border: 1px solid var(--line); border-radius: 8px; background: #fff;
+}
+textarea { min-height: 80px; resize: vertical; }
+select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
 label { display: block; font-size: 14px; font-weight: 500; }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
@@ -157,6 +163,24 @@ label { display: block; font-size: 14px; font-weight: 500; }
 .km-node-text small { font-size: 10.5px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
 .react-flow__handle { opacity: 0; }
 
+/* администратор */
+.admin-page { max-width: 1200px; }
+.admin-section { margin-top: 24px; display: grid; gap: 14px; }
+.admin-form { display: grid; gap: 14px; align-content: start; }
+.admin-form > button { justify-self: start; }
+.admin-grid { display: grid; grid-template-columns: minmax(240px, 0.75fr) minmax(0, 1.25fr); gap: 18px; }
+.admin-list { display: grid; align-content: start; gap: 6px; max-height: 700px; overflow-y: auto; }
+.admin-list-head { justify-content: space-between; margin-bottom: 8px; }
+.admin-task { border: 1px solid var(--line); border-radius: 8px; padding: 10px; text-align: left; background: #fff; }
+.admin-task span { color: var(--muted); font-size: 12px; display: block; }
+.admin-task.selected { border-color: var(--accent); background: var(--accent-soft); }
+.admin-elements { border: 1px solid var(--line); border-radius: 8px; max-height: 220px; overflow-y: auto; }
+.admin-elements label { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-weight: 400; }
+.admin-elements input, .admin-option input[type="radio"] { width: auto; margin: 0; }
+.admin-option { display: flex; align-items: center; gap: 8px; }
+.admin-option input:not([type="radio"]) { flex: 1; }
+.admin-message { margin-top: 16px; }
+
 @media (max-width: 860px) {
   .auth { grid-template-columns: 1fr; padding: 32px 16px; gap: 28px; }
   .topbar { padding: 10px 16px; }
@@ -167,4 +191,6 @@ label { display: block; font-size: 14px; font-weight: 500; }
   .map-body { grid-template-columns: 1fr; }
   .graph { height: 60vh; }
   .side { border-left: none; border-top: 1px solid var(--line); }
+  .admin-grid { grid-template-columns: 1fr; }
+  .topnav { flex-wrap: wrap; }
 }
