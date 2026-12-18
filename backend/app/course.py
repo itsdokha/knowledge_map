@@ -148,9 +148,12 @@ def validate_tasks(tasks: list[dict], codes: set[str]) -> None:
             raise CourseModelError(f"{label}: для числового задания нужен числовой ответ")
 
 
-def import_course(db: Session, data: dict) -> Course:
+def import_course(db: Session, data: dict, rows: list[ElementRow] | None = None) -> Course:
     """Импорт курса одной транзакцией"""
-    rows = parse_elements_json(data.get("elements", []))
+    if rows is None:
+        rows = parse_elements_json(data.get("elements", []))
+    if not rows:
+        raise CourseModelError("В курсе должен быть хотя бы один элемент")
     validate_elements(rows)
     tasks = data.get("tasks", [])
     validate_tasks(tasks, {r.code for r in rows})

@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from sqlalchemy import func, select
 
-from . import auth, course, tasks
+from . import admin, auth, course, tasks
 from .db import Base, SessionLocal, engine
 from .errors import install_error_handlers
 from .models import Course, User
@@ -36,7 +36,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Knowledge Map API", version="0.1.0", lifespan=lifespan)
 install_error_handlers(app)
-for module in (auth, course, tasks):
+for module in (auth, course, tasks, admin):
     app.include_router(module.router, prefix="/api/v1")
 
 
