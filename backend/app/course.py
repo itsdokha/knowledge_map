@@ -18,6 +18,7 @@ router = APIRouter(tags=["course"])
 
 ELEMENT_TYPES = ("section", "topic", "concept", "knowledge", "ability", "skill")
 TASK_TYPES = ("choice", "numeric")
+DIAGNOSTIC_MIN, DIAGNOSTIC_TARGET, DIAGNOSTIC_MAX = 10, 12, 15
 
 
 class CourseModelError(Exception):
@@ -230,6 +231,30 @@ def descendants(elements: list[CourseElement], root_id: str) -> list[CourseEleme
     return result
 
 
+def topic_tasks_for_section(db: Session, elements: list[CourseElement], section: CourseElement) -> dict[str, list[str]]:
+    topic_tasks: dict[str, list[str]] = {}
+    for topic in (element for element in descendants(elements, section.id) if element.type == "topic"):
+        ids = [topic.id] + [element.id for element in descendants(elements, topic.id)]
+        topic_tasks[topic.id] = list(
+            dict.fromkeys(
+                db.scalars(
+                    select(TaskElement.task_id)
+                    .join(Task, Task.id == TaskElement.task_id)
+                    .where(TaskElement.element_id.in_(ids))
+                    .order_by(Task.position)
+                )
+            )
+        )
+    return topic_tasks
+
+
+def diagnostic_ready(topic_tasks: dict[str, list[str]]) -> bool:
+    distinct_tasks = {task_id for tasks in topic_tasks.values() for task_id in tasks}
+    return (
+        0 < len(topic_tasks) <= DIAGNOSTIC_MAX and all(topic_tasks.values()) and len(distinct_tasks) >= DIAGNOSTIC_MIN
+    )
+
+
 def course_dependencies(db: Session, element_ids: list[str]) -> list[tuple[str, str]]:
     if not element_ids:
         return []
@@ -288,6 +313,7 @@ def list_sections(course_id: str, user: User = Depends(current_user), db: Sessio
     result = []
     for section in (e for e in elements if e.type == "section"):
         inner = descendants(elements, section.id)
+        topic_tasks = topic_tasks_for_section(db, elements, section)
         states = progress.states_for(db, user.id, [e.id for e in inner])
         learnable = elements_with_tasks(db, [e.id for e in inner])
         result.append(
@@ -299,6 +325,7 @@ def list_sections(course_id: str, user: User = Depends(current_user), db: Sessio
                 "mastered": sum(1 for i in learnable if states.get(i) and states[i].state == "mastered"),
                 "total": len(learnable),
                 "studied": any(s.attempts_used > 0 for s in states.values()),
+                "diagnosticReady": diagnostic_ready(topic_tasks),
             }
         )
     return result

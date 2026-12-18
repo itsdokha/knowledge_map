@@ -10,14 +10,19 @@ from sqlalchemy.orm import Session
 
 from . import events, progress
 from .auth import current_user
-from .course import course_elements, descendants, pick_task
+from .course import (
+    DIAGNOSTIC_MAX,
+    DIAGNOSTIC_TARGET,
+    course_elements,
+    diagnostic_ready,
+    pick_task,
+    topic_tasks_for_section,
+)
 from .db import get_db
 from .errors import ApiError
 from .models import Attempt, CourseElement, Diagnostic, Task, TaskElement, User, now
 
 router = APIRouter(tags=["tasks"])
-
-DIAGNOSTIC_MIN, DIAGNOSTIC_TARGET, DIAGNOSTIC_MAX = 10, 12, 15
 
 
 class ChoiceAnswer(BaseModel):
@@ -161,23 +166,12 @@ def start_diagnostic(body: DiagnosticCreate, user: User = Depends(current_user),
     if not section or section.type != "section" or section.status != "published":
         raise ApiError(404, "NOT_FOUND", "Раздел не найден")
     elements = course_elements(db, section.course_id)
-    inner = descendants(elements, section.id)
-    topic_tasks: dict[str, list[str]] = {}
-    for topic in (e for e in inner if e.type == "topic"):
-        ids = [topic.id] + [e.id for e in descendants(elements, topic.id)]
-        topic_tasks[topic.id] = list(
-            dict.fromkeys(
-                db.scalars(
-                    select(TaskElement.task_id)
-                    .join(Task, Task.id == TaskElement.task_id)
-                    .where(TaskElement.element_id.in_(ids))
-                    .order_by(Task.position)
-                )
-            )
+    topic_tasks = topic_tasks_for_section(db, elements, section)
+    if not diagnostic_ready(topic_tasks):
+        raise ApiError(
+            409, "DIAGNOSTIC_NOT_READY", "Добавьте не менее 10 заданий и хотя бы одно на каждую тему раздела"
         )
     task_ids = build_diagnostic(topic_tasks, random.Random())
-    if not task_ids:
-        raise ApiError(404, "NOT_FOUND", "В разделе пока нет заданий")
     diagnostic = Diagnostic(user_id=user.id, section_id=section.id, task_ids=task_ids)
     db.add(diagnostic)
     db.commit()

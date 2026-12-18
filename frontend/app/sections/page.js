@@ -61,11 +61,11 @@ export default function SectionsPage() {
             </p>
             <div className="progress"><span style={{ width: `${s.total ? (100 * s.mastered) / s.total : 0}%` }} /></div>
             <div className="row">
-              {s.total > 0 ? (
+              {s.diagnosticReady ? (
                 <Link className="button primary" href={`/diagnostic/${s.id}`}>
                   {s.studied ? "Пройти диагностику снова" : "Пройти диагностику"}
                 </Link>
-              ) : <span className="muted small">Задания пока не добавлены</span>}
+              ) : <span className="muted small">Для диагностики нужны 10 заданий и покрытие каждой темы</span>}
               <Link className="button" href={`/map?course=${courseId}&section=${s.id}`}>Открыть карту</Link>
             </div>
           </article>

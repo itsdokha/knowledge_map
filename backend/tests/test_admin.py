@@ -30,6 +30,9 @@ def test_import_csv_file_and_reject_invalid_cycle(client):
     course_id = response.json()["id"]
     elements = client.get(f"{API}/admin/courses/{course_id}/elements").json()
     assert [element["title"] for element in elements] == ["Новый раздел", "Тема А", "Тема Б"]
+    section = client.get(f"{API}/courses/{course_id}/sections").json()[0]
+    assert section["diagnosticReady"] is False
+    assert client.post(f"{API}/diagnostics", json={"sectionId": section["id"]}).status_code == 409
 
     with SessionLocal() as db:
         before = db.scalar(select(func.count()).select_from(Course))

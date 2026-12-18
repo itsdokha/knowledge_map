@@ -56,6 +56,7 @@ def test_main_scenario_and_tc_11_1_events(client):
     register(client)
     course_id = first_course(client)
     section = client.get(f"{API}/courses/{course_id}/sections").json()[0]
+    assert section["diagnosticReady"] is True
     diag = client.post(f"{API}/diagnostics", json={"sectionId": section["id"]}).json()
     assert diag["courseId"] == course_id
     assert 10 <= len(diag["tasks"]) <= 15
