@@ -24,7 +24,7 @@ export default function DiagnosticPage({ params }) {
 
   async function finish() {
     await api(`/diagnostics/${diagnostic.id}/finish`, { method: "POST" });
-    router.push(`/map?section=${diagnostic.sectionId}`);
+    router.push(`/map?course=${diagnostic.courseId}&section=${diagnostic.sectionId}`);
   }
 
   if (error) return <p className="error center-pad">{error}</p>;

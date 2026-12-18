@@ -184,6 +184,7 @@ def start_diagnostic(body: DiagnosticCreate, user: User = Depends(current_user),
     tasks = {t.id: t for t in db.scalars(select(Task).where(Task.id.in_(task_ids)))}
     return {
         "id": diagnostic.id,
+        "courseId": section.course_id,
         "sectionId": section.id,
         "sectionTitle": section.title,
         "tasks": [task_out(tasks[i]) for i in task_ids],
@@ -217,4 +218,7 @@ def element_task(
     if source == "recommendation":
         events.log(db, user.id, "recommendation_started", {"elementId": element_id, "taskId": task.id})
         db.commit()
-    return {"element": {"id": element.id, "title": element.title}, "task": task_out(task)}
+    return {
+        "element": {"id": element.id, "title": element.title, "courseId": element.course_id},
+        "task": task_out(task),
+    }

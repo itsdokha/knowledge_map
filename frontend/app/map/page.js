@@ -14,27 +14,51 @@ function MapView() {
   const user = useRequireUser();
   const router = useRouter();
   const params = useSearchParams();
+  const requestedCourseId = params.get("course") || "";
   const sectionId = params.get("section") || "";
+  const elementId = params.get("element");
+  const [courses, setCourses] = useState([]);
   const [course, setCourse] = useState(null);
   const [sections, setSections] = useState([]);
   const [map, setMap] = useState(null);
-  const [selected, setSelected] = useState(params.get("element"));
+  const [selected, setSelected] = useState(elementId);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!user) return;
-    api("/courses").then(async (courses) => {
-      const c = courses[0];
-      setCourse(c);
-      setSections(await api(`/courses/${c.id}/sections`));
-    }).catch((e) => setError(e.message));
-  }, [user]);
+    let active = true;
+    api("/courses").then((items) => {
+      if (active) {
+        setCourses(items);
+        setCourse(items.find((item) => item.id === requestedCourseId) || items[0] || null);
+      }
+    }).catch((e) => { if (active) setError(e.message); });
+    return () => { active = false; };
+  }, [user, requestedCourseId]);
 
   useEffect(() => {
     if (!course) return;
+    let active = true;
+    setSections([]);
+    api(`/courses/${course.id}/sections`)
+      .then((items) => { if (active) setSections(items); })
+      .catch((e) => { if (active) setError(e.message); });
+    return () => { active = false; };
+  }, [course]);
+
+  useEffect(() => {
+    setSelected(elementId);
+  }, [elementId, requestedCourseId, sectionId]);
+
+  useEffect(() => {
+    if (!course) return;
+    let active = true;
     setMap(null);
     const query = sectionId ? `?sectionId=${sectionId}` : "";
-    api(`/courses/${course.id}/map${query}`).then(setMap).catch((e) => setError(e.message));
+    api(`/courses/${course.id}/map${query}`)
+      .then((data) => { if (active) setMap(data); })
+      .catch((e) => { if (active) setError(e.message); });
+    return () => { active = false; };
   }, [course, sectionId]);
 
   const byId = useMemo(() => Object.fromEntries((map?.elements || []).map((e) => [e.id, e])), [map]);
@@ -53,10 +77,17 @@ function MapView() {
   return (
     <div className="map-page">
       <div className="map-toolbar">
+        {courses.length > 1 ? (
+          <label className="map-course-picker">Курс
+            <select value={course.id} onChange={(e) => router.push(`/map?course=${e.target.value}`)}>
+              {courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+            </select>
+          </label>
+        ) : <span className="eyebrow">{course.title}</span>}
         <div className="tabs" role="tablist">
-          <button className={!sectionId ? "on" : ""} onClick={() => router.push("/map")}>Весь курс</button>
+          <button className={!sectionId ? "on" : ""} onClick={() => router.push(`/map?course=${course.id}`)}>Весь курс</button>
           {sections.map((s) => (
-            <button key={s.id} className={sectionId === s.id ? "on" : ""} onClick={() => router.push(`/map?section=${s.id}`)}>
+            <button key={s.id} className={sectionId === s.id ? "on" : ""} onClick={() => router.push(`/map?course=${course.id}&section=${s.id}`)}>
               {s.title}
             </button>
           ))}

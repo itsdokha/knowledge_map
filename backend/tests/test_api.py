@@ -57,6 +57,7 @@ def test_main_scenario_and_tc_11_1_events(client):
     course_id = first_course(client)
     section = client.get(f"{API}/courses/{course_id}/sections").json()[0]
     diag = client.post(f"{API}/diagnostics", json={"sectionId": section["id"]}).json()
+    assert diag["courseId"] == course_id
     assert 10 <= len(diag["tasks"]) <= 15
 
     for i, task in enumerate(diag["tasks"]):
@@ -76,6 +77,7 @@ def test_main_scenario_and_tc_11_1_events(client):
 
     started = client.get(f"{API}/elements/{step['elementId']}/task", params={"source": "recommendation"})
     assert started.status_code == 200
+    assert started.json()["element"]["courseId"] == course_id
 
     with SessionLocal() as db:
         types = set(db.scalars(select(Event.type)))

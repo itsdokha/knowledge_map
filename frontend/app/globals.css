@@ -103,6 +103,7 @@ label { display: block; font-size: 14px; font-weight: 500; }
 .section-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 28px; }
 .section-card { display: grid; gap: 10px; }
 .section-meta { font-size: 14px; color: var(--muted); }
+.course-picker { max-width: 360px; margin-bottom: 18px; }
 .progress { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
 .progress span { display: block; height: 100%; background: var(--mastered); transition: width 0.3s; }
 .steps { display: grid; gap: 8px; margin: 14px 0 18px; font-size: 14px; color: var(--muted); }
@@ -130,6 +131,7 @@ label { display: block; font-size: 14px; font-weight: 500; }
 /* карта */
 .map-page { display: flex; flex-direction: column; height: calc(100vh - 57px); }
 .map-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 24px; flex-wrap: wrap; border-bottom: 1px solid var(--line); background: var(--surface); }
+.map-course-picker { min-width: 180px; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .tabs button { padding: 6px 12px; font-size: 13px; }
 .tabs button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }

@@ -7,27 +7,45 @@ import { useRequireUser } from "@/lib/user";
 
 export default function SectionsPage() {
   const user = useRequireUser();
-  const [course, setCourse] = useState(null);
+  const [courses, setCourses] = useState([]);
+  const [courseId, setCourseId] = useState("");
   const [sections, setSections] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!user) return;
-    api("/courses")
-      .then(async (courses) => {
-        const c = courses[0];
-        setCourse(c);
-        setSections(await api(`/courses/${c.id}/sections`));
-      })
-      .catch((e) => setError(e.message));
+    let active = true;
+    api("/courses").then((items) => {
+      if (active) {
+        setCourses(items);
+        setCourseId(items[0]?.id || "");
+      }
+    }).catch((e) => { if (active) setError(e.message); });
+    return () => { active = false; };
   }, [user]);
+
+  useEffect(() => {
+    if (!courseId) return;
+    let active = true;
+    setSections(null);
+    api(`/courses/${courseId}/sections`)
+      .then((items) => { if (active) setSections(items); })
+      .catch((e) => { if (active) setError(e.message); });
+    return () => { active = false; };
+  }, [courseId]);
 
   if (error) return <p className="error center-pad">{error}</p>;
   if (!sections) return <p className="muted center-pad">Загрузка…</p>;
 
   return (
     <div className="page">
-      <p className="eyebrow">{course.title}</p>
+      {courses.length > 1 ? (
+        <label className="course-picker">Курс
+          <select value={courseId} onChange={(e) => setCourseId(e.target.value)}>
+            {courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
+          </select>
+        </label>
+      ) : <p className="eyebrow">{courses[0]?.title}</p>}
       <h1>Выберите раздел</h1>
       <p className="lead">
         Диагностика из 10–15 заданий покрывает все темы раздела. После неё вы увидите карту с состоянием каждой темы
@@ -43,10 +61,12 @@ export default function SectionsPage() {
             </p>
             <div className="progress"><span style={{ width: `${s.total ? (100 * s.mastered) / s.total : 0}%` }} /></div>
             <div className="row">
-              <Link className="button primary" href={`/diagnostic/${s.id}`}>
-                {s.studied ? "Пройти диагностику снова" : "Пройти диагностику"}
-              </Link>
-              <Link className="button" href={`/map?section=${s.id}`}>Открыть карту</Link>
+              {s.total > 0 ? (
+                <Link className="button primary" href={`/diagnostic/${s.id}`}>
+                  {s.studied ? "Пройти диагностику снова" : "Пройти диагностику"}
+                </Link>
+              ) : <span className="muted small">Задания пока не добавлены</span>}
+              <Link className="button" href={`/map?course=${courseId}&section=${s.id}`}>Открыть карту</Link>
             </div>
           </article>
         ))}

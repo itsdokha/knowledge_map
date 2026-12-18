@@ -37,7 +37,7 @@ function Practice({ elementId }) {
       <h1>{data.element.title}</h1>
       <div className="card">
         <TaskView key={`${data.task.id}-${round}`} task={data.task} nextLabel="Ещё задание" onNext={load}>
-          <Link className="button" href={`/map?element=${elementId}`}>Вернуться к карте</Link>
+          <Link className="button" href={`/map?course=${data.element.courseId}&element=${elementId}`}>Вернуться к карте</Link>
         </TaskView>
       </div>
     </div>
